@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文道 — Webライティング道場</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAFAF7;
+  --paper-deep:#F1F0EA;
+  --ink:#1D1F27;
+  --ink-soft:#4A4D57;
+  --ink-faint:#8A8D98;
+  --ai:#2E4E7E;        /* 藍 */
+  --ai-deep:#1F3757;
+  --ai-wash:#E8EDF4;
+  --shu:#B23A2A;       /* 朱肉 */
+  --shu-wash:#F6E9E6;
+  --take:#3E7C59;      /* 若竹 */
+  --take-wash:#E7F0EA;
+  --line:#DEDCD2;
+  --gold:#A8842C;
+  --radius:10px;
+  --font-min:'Shippori Mincho',serif;
+  --font-goth:'Zen Kaku Gothic New',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font-goth);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.85;
+  font-size:15.5px;
+}
+#app{max-width:860px;margin:0 auto;padding:0 20px 90px}
+
+/* ---------- header ---------- */
+header{
+  padding:26px 0 18px;
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  cursor:pointer;
+}
+.brand{font-family:var(--font-min);font-weight:800;font-size:26px;letter-spacing:.12em}
+.brand .dot{color:var(--shu)}
+.brand-sub{font-size:12px;color:var(--ink-faint);letter-spacing:.28em}
+
+/* ---------- generic ---------- */
+h1,h2,h3,h4{font-family:var(--font-min);line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:inherit;color:inherit}
+.btn{
+  display:inline-block;padding:11px 26px;border-radius:999px;
+  background:var(--ai);color:#fff;font-weight:700;font-size:14.5px;
+  letter-spacing:.08em;transition:background .15s, transform .1s;
+}
+.btn:hover{background:var(--ai-deep)}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:none;color:var(--ai);border:1.5px solid var(--ai)}
+.btn.ghost:hover{background:var(--ai-wash)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,.tab:focus-visible,.opt:focus-visible,.card-btn:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+.eyebrow{font-size:11.5px;letter-spacing:.3em;color:var(--ink-faint);font-weight:700;margin-bottom:6px}
+
+/* ---------- dashboard ---------- */
+.hero{padding:44px 0 8px}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:.04em;margin-bottom:12px}
+.hero p{color:var(--ink-soft);max-width:600px}
+.stats-row{display:flex;gap:26px;margin:26px 0 8px;flex-wrap:wrap}
+.stat{border-left:3px solid var(--ai);padding-left:12px}
+.stat b{font-family:var(--font-min);font-size:24px;display:block;line-height:1.3}
+.stat span{font-size:12px;color:var(--ink-faint);letter-spacing:.1em}
+
+.path{margin-top:34px;display:flex;flex-direction:column;gap:0;position:relative}
+.level-card{
+  position:relative;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px 26px;margin-bottom:18px;
+  display:flex;gap:20px;align-items:flex-start;
+  transition:border-color .15s, box-shadow .15s;
+}
+.level-card.clickable{cursor:pointer}
+.level-card.clickable:hover{border-color:var(--ai);box-shadow:0 3px 14px rgba(46,78,126,.08)}
+.level-card.locked{background:var(--paper-deep);color:var(--ink-faint)}
+.level-kanji{
+  font-family:var(--font-min);font-weight:800;font-size:30px;
+  writing-mode:vertical-rl;letter-spacing:.18em;line-height:1;
+  border-right:1px solid var(--line);padding-right:16px;min-height:84px;
+  color:var(--ai);flex-shrink:0;
+}
+.level-card.locked .level-kanji{color:var(--ink-faint)}
+.level-body{flex:1}
+.level-body h3{font-size:19px;margin-bottom:4px}
+.level-body .desc{font-size:13.5px;color:var(--ink-soft);margin-bottom:10px}
+.level-card.locked .desc{color:var(--ink-faint)}
+.level-meta{display:flex;gap:14px;font-size:12px;color:var(--ink-faint);flex-wrap:wrap}
+.level-meta b{color:var(--ink-soft)}
+.locked .level-meta b{color:var(--ink-faint)}
+.lock-note{font-size:12.5px;margin-top:8px;color:var(--shu);font-weight:500}
+
+/* hanko stamp */
+.hanko{
+  position:absolute;top:14px;right:16px;
+  width:58px;height:58px;border:3px solid var(--shu);border-radius:8px;
+  color:var(--shu);font-family:var(--font-min);font-weight:800;font-size:20px;
+  display:flex;align-items:center;justify-content:center;letter-spacing:.05em;
+  transform:rotate(-8deg);
+  background:radial-gradient(circle at 30% 30%, rgba(178,58,42,.08), transparent 70%);
+  user-select:none;
+}
+.hanko.stamp-in{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes stampIn{
+  0%{transform:rotate(-8deg) scale(2.4);opacity:0}
+  60%{transform:rotate(-8deg) scale(.95);opacity:1}
+  100%{transform:rotate(-8deg) scale(1);opacity:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .hanko.stamp-in{animation:none}
+  *{transition:none!important}
+}
+
+/* ---------- level view ---------- */
+.crumb{padding:18px 0 0;font-size:13px;color:var(--ink-faint)}
+.crumb button{color:var(--ai);font-weight:700;letter-spacing:.05em}
+.crumb button:hover{text-decoration:underline}
+.level-head{padding:16px 0 0}
+.level-head h1{font-size:26px;font-weight:800}
+.level-head p{color:var(--ink-soft);font-size:14px;margin-top:6px;max-width:640px}
+.tabs{
+  display:flex;gap:4px;margin:24px 0 0;border-bottom:2px solid var(--line);
+  overflow-x:auto;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:10px 18px 9px;font-weight:700;font-size:14px;color:var(--ink-faint);
+  border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;
+  letter-spacing:.05em;
+}
+.tab.active{color:var(--ai);border-bottom-color:var(--ai)}
+.tab:hover{color:var(--ai-deep)}
+.tab-body{padding:30px 0 0}
+
+/* ---------- textbook ---------- */
+.tb-section{margin-bottom:44px}
+.tb-num{
+  font-family:var(--font-min);font-size:13px;color:var(--shu);
+  letter-spacing:.25em;font-weight:700;margin-bottom:4px;
+}
+.tb-section h2{
+  font-size:21px;font-weight:800;margin-bottom:14px;padding-bottom:8px;
+  border-bottom:1px solid var(--line);
+}
+.tb-section h3{font-size:16.5px;font-weight:700;margin:22px 0 8px;color:var(--ai-deep)}
+.tb-section p{margin-bottom:12px;color:var(--ink)}
+.tb-section ul,.tb-section ol{margin:0 0 14px 22px}
+.tb-section li{margin-bottom:6px}
+.ex-pair{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px 18px;margin:14px 0;font-size:14.5px;
+}
+.ex-bad,.ex-good{display:flex;gap:10px;align-items:flex-start}
+.ex-bad{color:var(--ink-soft);margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
+.ex-tag{
+  flex-shrink:0;font-size:11px;font-weight:700;padding:2px 9px;border-radius:4px;
+  letter-spacing:.1em;margin-top:4px;
+}
+.ex-bad .ex-tag{background:var(--shu-wash);color:var(--shu)}
+.ex-good .ex-tag{background:var(--take-wash);color:var(--take)}
+.point-box{
+  background:var(--ai-wash);border-left:4px solid var(--ai);
+  border-radius:0 var(--radius) var(--radius) 0;
+  padding:14px 18px;margin:16px 0;font-size:14.5px;
+}
+.point-box b{color:var(--ai-deep)}
+
+/* ---------- column ---------- */
+.column-wrap{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:34px 34px 28px;position:relative;overflow:hidden;
+}
+.column-wrap::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--ai),var(--shu));
+}
+.column-wrap .eyebrow{color:var(--shu)}
+.column-wrap h2{font-size:21px;margin-bottom:18px}
+.column-wrap p{margin-bottom:14px;color:var(--ink)}
+.column-quote{
+  font-family:var(--font-min);font-size:17px;font-weight:600;
+  border-left:3px solid var(--shu);padding:4px 0 4px 16px;margin:22px 0;
+  color:var(--ai-deep);
+}
+@media(max-width:560px){.column-wrap{padding:24px 18px}}
+
+/* ---------- test ---------- */
+.test-intro{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:30px;text-align:center;
+}
+.test-intro h2{font-size:22px;margin-bottom:14px}
+.test-intro p{color:var(--ink-soft);font-size:14.5px;margin-bottom:8px}
+.test-rule{
+  display:inline-block;background:var(--shu-wash);color:var(--shu);
+  font-weight:700;padding:8px 20px;border-radius:999px;font-size:14px;margin:14px 0 20px;
+}
+.q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--ink-faint);flex-wrap:wrap;gap:8px}
+.q-head .miss{font-weight:700}
+.q-head .miss.ok{color:var(--take)}
+.q-head .miss.warn{color:var(--gold)}
+.q-head .miss.dead{color:var(--shu)}
+.progress-bar{height:5px;background:var(--paper-deep);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.progress-bar i{display:block;height:100%;background:var(--ai);border-radius:99px;transition:width .25s}
+.q-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px 26px 22px}
+.q-text{font-size:16.5px;font-weight:700;line-height:1.9;margin-bottom:20px;white-space:pre-wrap}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  text-align:left;padding:13px 16px;border:1.5px solid var(--line);border-radius:8px;
+  background:var(--paper);font-size:14.5px;line-height:1.7;transition:border-color .12s, background .12s;
+  display:flex;gap:10px;
+}
+.opt:hover:not(:disabled){border-color:var(--ai);background:var(--ai-wash)}
+.opt .k{font-family:var(--font-min);font-weight:700;color:var(--ai);flex-shrink:0}
+.opt.correct{border-color:var(--take);background:var(--take-wash)}
+.opt.wrong{border-color:var(--shu);background:var(--shu-wash)}
+.opt:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:18px;padding:16px 18px;border-radius:8px;font-size:14.5px;line-height:1.8}
+.feedback.good{background:var(--take-wash);border:1px solid var(--take)}
+.feedback.bad{background:var(--shu-wash);border:1px solid var(--shu)}
+.feedback b{display:block;font-family:var(--font-min);font-size:15.5px;margin-bottom:4px}
+.next-row{margin-top:18px;text-align:right}
+
+/* result */
+.result{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:40px 30px;text-align:center;position:relative;
+}
+.result .score{font-family:var(--font-min);font-size:52px;font-weight:800;line-height:1.2}
+.result .score small{font-size:20px;color:var(--ink-faint)}
+.result .verdict{font-family:var(--font-min);font-size:24px;font-weight:800;margin:10px 0 6px}
+.result .verdict.pass{color:var(--take)}
+.result .verdict.fail{color:var(--shu)}
+.result p{color:var(--ink-soft);font-size:14.5px;margin-bottom:20px}
+.result .hanko{position:static;display:inline-flex;width:74px;height:74px;font-size:26px;margin:8px auto 18px}
+.wrong-list{text-align:left;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
+.wrong-list h3{font-size:15px;margin-bottom:12px;color:var(--ink-soft)}
+.wrong-item{font-size:13.5px;padding:12px 14px;background:var(--paper);border-radius:8px;margin-bottom:10px;line-height:1.75}
+.wrong-item b{color:var(--shu)}
+.wrong-item .ans{color:var(--take);font-weight:700}
+
+/* ---------- final message ---------- */
+.final-card{
+  position:relative;background:linear-gradient(135deg,#FDFCF8,#F6F3E8);
+  border:1px solid var(--gold);border-radius:var(--radius);
+  padding:24px 26px;margin-bottom:18px;display:flex;gap:20px;align-items:flex-start;
+}
+.final-card.clickable{cursor:pointer;transition:box-shadow .15s}
+.final-card.clickable:hover{box-shadow:0 3px 16px rgba(168,132,44,.18)}
+.final-card.locked{background:var(--paper-deep);border-color:var(--line);color:var(--ink-faint)}
+.final-card .level-kanji{color:var(--gold)}
+.final-card.locked .level-kanji{color:var(--ink-faint)}
+.final-wrap{
+  background:#fff;border:1px solid var(--gold);border-radius:var(--radius);
+  padding:40px 38px 34px;position:relative;overflow:hidden;
+}
+.final-wrap::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  background:linear-gradient(90deg,var(--gold),var(--shu),var(--ai));
+}
+.final-wrap .eyebrow{color:var(--gold)}
+.final-wrap h2{font-size:23px;margin-bottom:22px}
+.final-wrap p{margin-bottom:15px;color:var(--ink)}
+.final-sign{
+  margin-top:28px;padding-top:18px;border-top:1px solid var(--line);
+  font-family:var(--font-min);text-align:right;color:var(--ink-soft);font-size:14px;letter-spacing:.1em;
+}
+@media(max-width:560px){.final-wrap{padding:28px 18px}}
+
+/* ---------- review notebook ---------- */
+.nav-foot{
+  position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);
+  display:flex;justify-content:center;gap:6px;padding:8px 10px;z-index:50;
+}
+.nav-foot button{
+  padding:8px 18px;border-radius:8px;font-size:13px;font-weight:700;color:var(--ink-faint);
+  letter-spacing:.04em;
+}
+.nav-foot button.active{color:var(--ai);background:var(--ai-wash)}
+.empty-note{color:var(--ink-faint);text-align:center;padding:50px 0;font-size:14.5px}
+.review-q{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;font-size:14px;line-height:1.8}
+.review-q .lv{font-size:11px;letter-spacing:.15em;color:var(--shu);font-weight:700}
+.review-q .qq{font-weight:700;margin:4px 0 8px;white-space:pre-wrap}
+.review-q details{margin-top:6px}
+.review-q summary{cursor:pointer;color:var(--ai);font-weight:700;font-size:13px}
+.review-q .exp{margin-top:8px;color:var(--ink-soft)}
+.toast{
+  position:fixed;bottom:64px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;padding:10px 22px;border-radius:999px;
+  font-size:13.5px;z-index:99;opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.toast.show{opacity:1}
+@media(max-width:560px){
+  #app{padding:0 14px 90px}
+  .level-card{padding:18px 16px;gap:14px}
+  .hanko{width:48px;height:48px;font-size:16px;top:10px;right:10px}
+  .q-card{padding:20px 16px}
+  body{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header onclick="go('home')">
+    <div class="brand">文道<span class="dot">。</span></div>
+    <div class="brand-sub">WEBライティング道場</div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="nav-foot">
+  <button id="nav-home" onclick="go('home')">道場</button>
+  <button id="nav-review" onclick="go('review')">復習ノート</button>
+  <button id="nav-about" onclick="go('about')">心得</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+/* ===================== レベル定義 ===================== */
+const LEVELS = [
+  {id:'beginner', kanji:'初級', name:'初級 — 正確に書く', rank:'白帯',
+   desc:'一文一義・主述の対応・冗長表現の削除。すべての土台となる「読める文」を作る技術。'},
+  {id:'intermediate', kanji:'中級', name:'中級 — 伝わる構成で書く', rank:'茶帯',
+   desc:'PREP法・結論ファースト・見出し設計・リード文。読者を最後まで運ぶ設計力。'},
+  {id:'advanced', kanji:'上級', name:'上級 — 読者を動かす', rank:'黒帯',
+   desc:'検索意図・ベネフィット変換・CTA設計・推敲。行動を生む文章の作法。'},
+  {id:'expert', kanji:'皆伝', name:'エキスパート — 職業として書く', rank:'師範',
+   desc:'セールスライティング・媒体最適化・法規と倫理・編集者視点。プロの水準。'}
+];
+const PASS_NEED = {beginner:42, intermediate:44, advanced:46, expert:48}; // レベル別合格ライン(50問中)
+function needFor(lvId){ return PASS_NEED[lvId]; }
+
+/* ===================== 教科書 ===================== */
+const TEXTBOOK = {
+beginner: [
+{n:'第一講', t:'一文一義 — すべての基本', h:`
+<p>Webの読者は「読む」のではなく「見る」。スクロールしながら視線を滑らせ、必要な情報だけを拾います。この読み方に耐えられるのは、<b>一つの文に一つの意味だけを載せた文</b>です。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">悪い例</span><span>このカメラは軽くて持ち運びやすく、画質も良いので旅行におすすめですが、価格は少し高めなので予算に余裕がある人向けです。</span></div>
+<div class="ex-good"><span class="ex-tag">良い例</span><span>このカメラは軽くて持ち運びやすいです。画質も優れているため、旅行に向いています。ただし価格は高めです。予算に余裕がある人におすすめします。</span></div>
+</div>
+<p>悪い例は一文に「軽さ・画質・用途・価格・対象者」の5つの情報が詰め込まれています。読者は文末に着く頃、文頭を忘れています。</p>
+<h3>一文の目安は40〜60文字</h3>
+<p>厳密な字数制限より大切なのは「意味の単位」です。一文を書いたら「この文は何を言っているか」を一言で言えるか確認してください。二つ以上出てきたら、文を分割します。</p>
+<div class="point-box"><b>要点:</b>接続助詞「〜が、」「〜ので、」「〜で、」が一文に2回以上出てきたら分割のサイン。特に逆接ではない「〜が、」は文をだらだら繋げる最大の原因。</div>
+`},
+{n:'第二講', t:'主語と述語 — ねじれをなくす', h:`
+<p>「文のねじれ」とは、主語と述語が対応していない状態です。書いている本人は気づきにくく、読者には強い違和感を与えます。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">ねじれ</span><span>私の目標は、毎日ブログを更新したいです。</span></div>
+<div class="ex-good"><span class="ex-tag">修正</span><span>私の目標は、毎日ブログを更新することです。</span></div>
+</div>
+<p>「目標は」という主語に対して、述語は「〜することです」で受ける必要があります。「〜したいです」で受けられるのは「私は」という主語です。</p>
+<h3>ねじれを見つける方法</h3>
+<ul>
+<li>主語と述語だけを抜き出して読む(「目標は」+「更新したいです」→ 不成立)</li>
+<li>一文が長いほどねじれやすい。まず文を短くする</li>
+<li>音読する。声に出すと違和感に気づきやすい</li>
+</ul>
+<div class="point-box"><b>要点:</b>ねじれの多くは「文が長い」ことが原因。一文一義を守れば、ねじれは自然に減る。</div>
+`},
+{n:'第三講', t:'冗長表現を削る', h:`
+<p>意味を変えずに削れる言葉は、すべて削るのがWebライティングの原則です。代表的な冗長表現を覚えましょう。</p>
+<h3>頻出の冗長パターン</h3>
+<ul>
+<li><b>「〜することができます」</b> → 「〜できます」</li>
+<li><b>「〜という」</b> → 多くの場合削除可能(「東京という街」→「東京の街」)</li>
+<li><b>「〜になります」</b> → 「〜です」(変化を表さない場合)</li>
+<li><b>「まず最初に」</b> → 「まず」(重言)</li>
+<li><b>「〜したいと思います」</b> → 「〜します」</li>
+<li><b>「〜の方(ほう)」</b> → 比較でなければ削除(「料金の方は」→「料金は」)</li>
+</ul>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">冗長</span><span>この記事では、初心者の方でも簡単に始めることができる副業について紹介していきたいと思います。</span></div>
+<div class="ex-good"><span class="ex-tag">簡潔</span><span>この記事では、初心者でも簡単に始められる副業を紹介します。</span></div>
+</div>
+<h3>重言(意味の重複)に注意</h3>
+<p>「頭痛が痛い」は誰でも気づきますが、「あとで後悔する」「必ず必要」「まだ未定」「約10分ほど」は多くの人が無意識に書いています。</p>
+<div class="point-box"><b>要点:</b>推敲の第一歩は「削る」こと。書き終えた文章から2割削るつもりで読み返すと、ちょうどよく締まる。</div>
+`},
+{n:'第四講', t:'ひらがなと漢字のバランス', h:`
+<p>読みやすい文章の漢字比率は<b>2〜3割</b>が目安です。漢字が多いと画面が黒く重くなり、少なすぎると幼く見えます。</p>
+<h3>ひらがなに開くべき言葉(開く=ひらがなで書く)</h3>
+<ul>
+<li>形式名詞:「事→こと」「物→もの」「時→とき」「所→ところ」</li>
+<li>補助動詞:「〜して下さい→ください」「〜して頂く→いただく」「〜する事が出来る→することができる」</li>
+<li>副詞・接続詞の一部:「更に→さらに」「但し→ただし」「予め→あらかじめ」「是非→ぜひ」</li>
+</ul>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">漢字過多</span><span>御確認の上、問題無ければ下記のボタンを押して下さい。</span></div>
+<div class="ex-good"><span class="ex-tag">開いた例</span><span>ご確認のうえ、問題なければ下記のボタンを押してください。</span></div>
+</div>
+<div class="point-box"><b>要点:</b>実質的な意味を持つ動詞は漢字(「下さい」=くれ、の意)、補助的な役割ならひらがな(「〜してください」)。この使い分けが基準になる。</div>
+`},
+{n:'第五講', t:'句読点の打ち方', h:`
+<p>読点(、)は「息継ぎ」ではなく「意味の区切り」に打ちます。基準を持たずに感覚で打つと、読みにくさの原因になります。</p>
+<h3>読点を打つ基本ルール</h3>
+<ul>
+<li>長い主語のあと(「Webライティングを学び始めたばかりの人は、」)</li>
+<li>接続詞のあと(「しかし、」「そのため、」)</li>
+<li>並列の区切り(「読みやすさ、正確さ、速さ」)</li>
+<li>誤読を防ぐ位置(「ここではきものを脱ぐ」→「ここで、はきものを脱ぐ」)</li>
+</ul>
+<p>一文に読点が3つ以上あるなら、文そのものが長すぎるサインです。読点を増やすより文を分けてください。</p>
+<div class="point-box"><b>要点:</b>迷ったら「誤読される可能性があるか」で判断する。読点の第一の役割は誤読の防止。</div>
+`},
+{n:'第六講', t:'文末表現 — 単調さをなくす', h:`
+<p>「〜です。〜です。〜です。」と同じ文末が3回以上続くと、文章は一気に単調になります。文末は読者が最も無意識にリズムを感じる場所です。</p>
+<h3>文末のバリエーション</h3>
+<ul>
+<li>断定:「〜です」「〜ます」</li>
+<li>体言止め:「重要なのは継続。」(多用は禁物、記事内で数回まで)</li>
+<li>提案・呼びかけ:「〜してみてください」「〜しましょう」</li>
+<li>疑問:「〜ではないでしょうか」</li>
+<li>過去・完了:「〜でした」「〜しました」</li>
+</ul>
+<p>同じ文末は<b>連続2回まで</b>。3回目が来そうになったら、文末を変えるか、文の構造ごと変えます。</p>
+<div class="point-box"><b>要点:</b>「ですます調(敬体)」と「である調(常体)」は記事内で混在させない。媒体のトーンに合わせてどちらかに統一する。</div>
+`},
+{n:'第七講', t:'指示語と修飾語の位置', h:`
+<p>「これ」「それ」「この」などの指示語は、Webでは最小限にします。流し読みの読者は指示語が指す内容を覚えていないからです。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">指示語</span><span>継続は最も重要な要素です。これができない人が多いのは、それが簡単に見えるからです。</span></div>
+<div class="ex-good"><span class="ex-tag">明示</span><span>継続は最も重要な要素です。継続できない人が多いのは、続けることが簡単に見えるからです。</span></div>
+</div>
+<h3>修飾語は「直前」に置く</h3>
+<p>修飾語と被修飾語が離れると、意味が曖昧になります。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">曖昧</span><span>美しい富士山の写真(美しいのは富士山?写真?)</span></div>
+<div class="ex-good"><span class="ex-tag">明確</span><span>富士山の美しい写真 / 美しく撮れた富士山の写真</span></div>
+</div>
+<div class="point-box"><b>要点:</b>長い修飾語は前に、短い修飾語は後ろ(被修飾語の直前)に置くと読みやすい。</div>
+`},
+{n:'第八講', t:'二重否定と受動態を避ける', h:`
+<p>「〜ないわけではない」のような二重否定は、読者に一度頭の中で変換させる負担を強います。Webでは肯定形で言い切ります。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">二重否定</span><span>この方法で成果が出ないことはありません。</span></div>
+<div class="ex-good"><span class="ex-tag">肯定形</span><span>この方法なら成果が出ます。</span></div>
+</div>
+<h3>受動態(受け身)より能動態</h3>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">受動態</span><span>この機能は多くのユーザーに利用されています。</span></div>
+<div class="ex-good"><span class="ex-tag">能動態</span><span>多くのユーザーがこの機能を利用しています。</span></div>
+</div>
+<p>能動態は「誰が何をするのか」が明確で、文が力強くなります。受動態が有効なのは、動作の主体が不明・重要でない場合に限ります。</p>
+<div class="point-box"><b>要点:</b>初級の総仕上げは「短く・まっすぐ・具体的に」。曖昧にする表現(二重否定・過剰な推量・指示語)を削るだけで、文章は見違える。</div>
+`}
+],
+intermediate: [
+{n:'第一講', t:'結論ファースト — Webの大原則', h:`
+<p>紙の文章は「起承転結」でも読まれますが、Webの読者は最初の3秒で「読むか、離脱するか」を決めます。だから<b>結論を最初に書く</b>のが絶対原則です。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">結論が後</span><span>副業には多くの種類があります。私も色々試してきました。時間の融通、初期費用、スキルなど検討事項は多いですが、結論としてブログをおすすめします。</span></div>
+<div class="ex-good"><span class="ex-tag">結論が先</span><span>副業を始めるなら、ブログをおすすめします。理由は3つ。初期費用が月1,000円程度で済むこと、時間の融通が利くこと、書くスキルが本業にも活きることです。</span></div>
+</div>
+<div class="point-box"><b>要点:</b>「読者は続きを読んでくれる」という前提を捨てる。どの段落も、最初の一文だけ読まれても意味が伝わるように書く。</div>
+`},
+{n:'第二講', t:'PREP法 — 説得力の型', h:`
+<p>PREP法は、Webライティングで最も汎用性の高い文章構成です。</p>
+<ul>
+<li><b>P</b>oint:結論(〜です)</li>
+<li><b>R</b>eason:理由(なぜなら〜)</li>
+<li><b>E</b>xample:具体例(たとえば〜)</li>
+<li><b>P</b>oint:結論の再提示(だから〜)</li>
+</ul>
+<h3>PREPの実例</h3>
+<div class="ex-pair">
+<div class="ex-good"><span class="ex-tag">PREP</span><span>【P】記事は書き終えた翌日に推敲すべきです。【R】書いた直後は脳が内容を覚えており、誤りに気づけないからです。【E】たとえば夜に書いた記事を翌朝読むと、誤字や論理の飛躍が驚くほど見つかります。【P】最低でも一晩置いてから公開しましょう。</span></div>
+</div>
+<p>PREPは「段落単位」でも「記事全体」でも使えます。見出しごとにPREPを回すと、どこから読んでも意味が通る記事になります。</p>
+<div class="point-box"><b>要点:</b>Reasonの後のExampleを省略しない。主張と理由だけの文章は「正しいが動かない」。具体例が読者の頭に絵を描かせる。</div>
+`},
+{n:'第三講', t:'見出し設計 — 骨格が9割', h:`
+<p>Webの読者はまず見出しだけを拾い読みします。<b>見出しだけ読んで記事の全体像がわかる</b>のが良い設計です。</p>
+<h3>見出しの原則</h3>
+<ul>
+<li>階層を守る:H2(大見出し)の中にH3(小見出し)。階層飛ばしはしない</li>
+<li>見出しに結論を入れる:「ポイント3つ」より「初心者は雑記より特化ブログを選ぶべき3つの理由」</li>
+<li>並列の見出しは形を揃える(「〜する方法」「〜のコツ」など文体を統一)</li>
+<li>1つのH2の下の本文は300〜600字目安。長くなるならH3で分割</li>
+</ul>
+<h3>先に骨格、あとで肉付け</h3>
+<p>いきなり本文を書き始めず、まず見出しをすべて並べます。見出しの流れで「読者の疑問→答え→次の疑問」が繋がっているか確認してから本文を書くと、迷子になりません。</p>
+<div class="point-box"><b>要点:</b>執筆時間の3割は構成(見出し設計)に使う。構成が決まれば本文は「埋める作業」になる。</div>
+`},
+{n:'第四講', t:'リード文 — 離脱を防ぐ最初の200字', h:`
+<p>リード文(書き出し)の役割はただ一つ、<b>本文を読ませること</b>です。読者は「自分に関係あるか」「読む価値があるか」をここで判断します。</p>
+<h3>リード文に入れる4要素</h3>
+<ol>
+<li><b>共感・問題提起:</b>「記事を書いても全然読まれない…と悩んでいませんか?」</li>
+<li><b>記事の内容:</b>「この記事では、読まれる記事の構成を3ステップで解説します」</li>
+<li><b>読むメリット:</b>「読み終える頃には、明日から使える構成テンプレートが手に入ります」</li>
+<li><b>信頼の根拠:</b>「月10万PVのブログを運営する筆者が〜」(あれば)</li>
+</ol>
+<div class="point-box"><b>要点:</b>リード文は本文をすべて書き終えたあとに書き直す。記事の全体像が固まってからのほうが、正確な「予告編」が書ける。</div>
+`},
+{n:'第五講', t:'具体性 — 数字と固有名詞', h:`
+<p>「たくさん」「非常に」「多くの人」——これらの曖昧な言葉を数字と固有名詞に置き換えるだけで、文章の説得力は跳ね上がります。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">曖昧</span><span>この方法で、多くの人が短期間でフォロワーを大幅に増やしています。</span></div>
+<div class="ex-good"><span class="ex-tag">具体的</span><span>この方法で、開始3ヶ月でフォロワー1,000人を超えた人が受講生50人中32人います。</span></div>
+</div>
+<h3>抽象と具体のはしごを意識する</h3>
+<p>主張(抽象)だけでは伝わらず、事例(具体)だけでは応用が利きません。「主張→具体例→まとめ」と、抽象と具体を往復するのが伝わる文章です。</p>
+<div class="point-box"><b>要点:</b>形容詞・副詞(すごく、とても、かなり)を見つけたら数字に変換できないか考える。変換できない場合は削る候補。</div>
+`},
+{n:'第六講', t:'箇条書きの技術', h:`
+<p>3つ以上の並列情報は、文章に埋め込まず箇条書きにします。ただし箇条書きにも作法があります。</p>
+<h3>箇条書きの原則</h3>
+<ul>
+<li>項目の文体・形を揃える(体言止めなら全部体言止め)</li>
+<li>1項目は1行〜2行以内。長くなるなら本文に戻す</li>
+<li>項目数は3〜7個。それ以上はグループ化する</li>
+<li>順序に意味があるなら番号付き、なければ黒点</li>
+</ul>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">不揃い</span><span>・値段が安い ・軽さ ・持ち運びに便利です</span></div>
+<div class="ex-good"><span class="ex-tag">統一</span><span>・値段が安い ・重量が軽い ・持ち運びやすい</span></div>
+</div>
+<div class="point-box"><b>要点:</b>箇条書きの前には必ず導入文を置く(「選ぶ基準は次の3つです。」)。裸の箇条書きは文脈を失う。</div>
+`},
+{n:'第七講', t:'接続詞の使い方', h:`
+<p>接続詞は「読者の頭の中に次の展開を予告する」道具です。多すぎると鬱陶しく、少なすぎると論理が追えなくなります。</p>
+<h3>削れる接続詞・削れない接続詞</h3>
+<ul>
+<li><b>逆接(しかし・ただし)は削らない。</b>流れが反転する予告は読者に必須</li>
+<li><b>順接(そして・それから)は多くが削れる。</b>文の流れで伝わる</li>
+<li>「なので」は話し言葉。書き言葉では「そのため」「したがって」</li>
+</ul>
+<p>接続詞を削っても意味が通るなら削る。通らないなら残す。この判断を一文ごとに行います。</p>
+<div class="point-box"><b>要点:</b>段落の頭の接続詞は特に目立つ。「また」「さらに」で段落を繋ぎ続けるのは、構成が並列の羅列になっているサイン。</div>
+`},
+{n:'第八講', t:'読者ペルソナ — 誰に書くかを一人に絞る', h:`
+<p>「みんなに向けた文章」は誰にも刺さりません。書く前に、読者を<b>たった一人</b>まで具体化します。</p>
+<h3>ペルソナ設定の項目</h3>
+<ul>
+<li>年齢・職業・家族構成(例:42歳、会社員、子ども3人)</li>
+<li>悩み・欲求(例:副業を始めたいが時間がない)</li>
+<li>知識レベル(例:ブログという言葉は知っているが開設方法は知らない)</li>
+<li>検索するとしたら何と打つか(例:「副業 ブログ 始め方」)</li>
+</ul>
+<p>ペルソナが決まると、使う言葉・説明の深さ・例え話がすべて決まります。「専門用語を使っていいか」も、ペルソナの知識レベルが答えを持っています。</p>
+<div class="point-box"><b>要点:</b>迷ったら「過去の自分」をペルソナにする。悩みも知識レベルも検索語もリアルにわかる、最強の読者像。</div>
+`}
+],
+advanced: [
+{n:'第一講', t:'検索意図 — 読者は「言葉の裏」で悩んでいる', h:`
+<p>SEOの本質はテクニックではなく、<b>検索意図(なぜその言葉で検索したのか)への回答精度</b>です。</p>
+<h3>検索意図の4分類</h3>
+<ul>
+<li><b>Knowクエリ:</b>知りたい(「PREP法 とは」)</li>
+<li><b>Doクエリ:</b>やりたい(「ブログ 始め方」)</li>
+<li><b>Goクエリ:</b>行きたい・アクセスしたい(「Amazon ログイン」)</li>
+<li><b>Buyクエリ:</b>買いたい・比較したい(「カメラ 初心者 おすすめ」)</li>
+</ul>
+<p>同じテーマでも、クエリの種類で書くべき内容は変わります。「カメラ おすすめ」で検索する人にカメラの歴史を語れば、即離脱されます。</p>
+<h3>顕在ニーズと潜在ニーズ</h3>
+<p>「副業 おすすめ」と検索する人の顕在ニーズは「副業の種類を知りたい」。しかし潜在ニーズは「収入への不安を解消したい」「会社に依存したくない」かもしれません。潜在ニーズまで答える記事が、読者の心に残ります。</p>
+<div class="point-box"><b>要点:</b>キーワードで実際に検索し、上位10記事の共通要素(=検索エンジンが評価する回答)と欠けている要素(=差別化の余地)を分析してから書く。</div>
+`},
+{n:'第二講', t:'ベネフィットへの変換 — 特徴を語るな、未来を語れ', h:`
+<p>読者が知りたいのは商品の特徴(スペック)ではなく、<b>それによって自分の生活がどう変わるか(ベネフィット)</b>です。</p>
+<div class="ex-pair">
+<div class="ex-bad"><span class="ex-tag">特徴</span><span>このカメラはAF性能が高く、瞳認識に対応しています。</span></div>
+<div class="ex-good"><span class="ex-tag">ベネフィット</span><span>走り回る子どもにもピントが合い続けるので、運動会の一瞬の表情を逃しません。</span></div>
+</div>
+<h3>特徴→利点→ベネフィットの3段変換</h3>
+<ol>
+<li><b>特徴:</b>センサーが大きい(事実)</li>
+<li><b>利点:</b>暗い場所でもノイズが少ない(機能的な良さ)</li>
+<li><b>ベネフィット:</b>寝顔をフラッシュなしで、起こさずに残せる(読者の生活の変化)</li>
+</ol>
+<p>変換の呪文は「<b>だから何?(So What?)</b>」。特徴に対して「だから何?」を2回繰り返すと、ベネフィットに届きます。</p>
+<div class="point-box"><b>要点:</b>ベネフィットはペルソナによって変わる。同じ「軽いカメラ」でも、子育て世代には「荷物が多くても持ち出せる」、旅行者には「機内持ち込みが楽」。</div>
+`},
+{n:'第三講', t:'記事構成の設計図 — 網羅ではなく導線', h:`
+<p>上級者の構成は「情報を並べる」のではなく「読者の感情と疑問の変化を設計する」ものです。</p>
+<h3>読者の疑問に先回りする</h3>
+<p>各見出しを読み終えた読者が次に抱く疑問を予測し、次の見出しでそれに答えます。「特化ブログがおすすめ」→(何のジャンルにすれば?)→「ジャンルの選び方」→(選んだけど書けるか不安)→「ネタ切れしない仕組み」——この連鎖が読了率を作ります。</p>
+<h3>網羅性の罠</h3>
+<p>SEOを意識するあまり、すべての情報を詰め込んだ「辞書のような記事」は読まれません。ペルソナに不要な情報は、たとえ関連キーワードでも捨てる勇気が必要です。</p>
+<div class="point-box"><b>要点:</b>構成が完成したら「見出しだけ」を音読する。それだけでひとつの物語として流れるなら、構成は合格。</div>
+`},
+{n:'第四講', t:'ストーリーテリング — 失敗談は資産', h:`
+<p>人は正論では動かず、物語で動きます。特に有効なのは<b>書き手自身の失敗と回復の物語</b>です。</p>
+<h3>ストーリーの黄金型(Before → 転機 → After)</h3>
+<ol>
+<li><b>Before:</b>ダメだった過去(記事を30本書いてもPVゼロだった)</li>
+<li><b>転機:</b>変化のきっかけ(検索意図の分析を始めた)</li>
+<li><b>After:</b>変化後(3ヶ月で検索流入が10倍に)</li>
+</ol>
+<p>失敗談は信頼を作ります。成功だけ語る書き手より、失敗の痛みを知っている書き手の言葉のほうが、同じ悩みを持つ読者に届きます。</p>
+<div class="point-box"><b>要点:</b>ストーリーは記事全体でなくてもいい。リード文の2〜3行、具体例の一段落に埋め込むだけで、記事の体温が変わる。</div>
+`},
+{n:'第五講', t:'CTA設計 — 行動の提案は一つに絞る', h:`
+<p>CTA(Call To Action:行動喚起)は記事のゴールです。しかし「登録して、フォローして、購入して」と複数並べると、読者は何もしません。</p>
+<h3>CTAの原則</h3>
+<ul>
+<li><b>1記事1CTA。</b>記事のゴールをひとつ決め、すべての構成をそこに向ける</li>
+<li>CTAの直前に「行動しない場合の未来」と「行動した場合の未来」を対比させる</li>
+<li>ボタンやリンクの文言は動詞で具体的に(「詳細はこちら」より「無料で構成テンプレートを受け取る」)</li>
+<li>行動のハードルを下げる情報を添える(「30秒で登録完了」「いつでも解約可能」)</li>
+</ul>
+<div class="point-box"><b>要点:</b>CTAは「売り込み」ではなく「案内」。記事で問題と解決策を十分に理解した読者にとって、適切なCTAはむしろ親切になる。</div>
+`},
+{n:'第六講', t:'推敲の技術 — 書くのは半分、直すのが半分', h:`
+<p>プロと初心者の最大の差は、初稿の質ではなく<b>推敲の量と方法</b>です。</p>
+<h3>推敲の3パス方式</h3>
+<ol>
+<li><b>構成パス:</b>見出しの流れ・段落の順序・論理の飛躍を見る(細部は見ない)</li>
+<li><b>文パス:</b>一文ずつ「削れる言葉・ねじれ・重複」を潰す</li>
+<li><b>読者パス:</b>ペルソナになりきって初見で読む。スマホ実機で表示確認</li>
+</ol>
+<h3>推敲を機能させる条件</h3>
+<ul>
+<li><b>時間を置く。</b>最低一晩。書いた直後の脳は誤りを補完してしまう</li>
+<li><b>音読する。</b>目は騙せても耳は騙せない。詰まる場所=直す場所</li>
+<li><b>表示媒体を変える。</b>エディタ→スマホ画面に変えると、別の粗が見える</li>
+</ul>
+<div class="point-box"><b>要点:</b>「削る推敲」を最優先にする。加筆は文章を良くすることも悪くすることもあるが、削除はほぼ常に文章を良くする。</div>
+`},
+{n:'第七講', t:'信頼性 — 引用・出典・ファクトチェック', h:`
+<p>Web記事の価値は「正しさ」の上にしか立ちません。特にお金・健康・法律に関わる領域(YMYL)では、正確性が生命線です。</p>
+<h3>信頼される記事の作法</h3>
+<ul>
+<li>データには出典を明記する(「総務省の家計調査(2024年)によると」)</li>
+<li>一次情報(公式サイト・省庁・論文)に当たる。まとめ記事のまとめを書かない</li>
+<li>事実と意見を書き分ける(「〜というデータがある」と「私は〜と考える」を区別)</li>
+<li>引用は引用符・引用ブロックで明示し、出典リンクを付ける。無断転載は著作権侵害</li>
+<li>情報の鮮度を確認する(制度・料金・仕様は変わる。執筆日と情報取得日を意識)</li>
+</ul>
+<div class="point-box"><b>要点:</b>「たぶん正しい」で書かない。確認できなかった情報は、書かないか「未確認」と明示する。一度の誤情報が積み上げた信頼を壊す。</div>
+`},
+{n:'第八講', t:'リライト — 公開後が本番', h:`
+<p>記事は公開して終わりではありません。検索順位・読了率・クリック率のデータを見て改善する「リライト」で、記事は資産になります。</p>
+<h3>リライトの優先順位</h3>
+<ol>
+<li><b>順位11〜30位の記事:</b>あと一歩で1ページ目。最も費用対効果が高い</li>
+<li><b>順位は高いがクリック率が低い記事:</b>タイトルとディスクリプションを改善</li>
+<li><b>流入はあるが成果(CTA)に繋がらない記事:</b>導線とCTAを見直す</li>
+</ol>
+<h3>リライトの観点</h3>
+<ul>
+<li>検索意図とのズレはないか(上位記事の顔ぶれは変わっていないか)</li>
+<li>情報は古くなっていないか</li>
+<li>見出しに不足している疑問はないか(検索結果の「他の人はこちらも質問」が参考になる)</li>
+</ul>
+<div class="point-box"><b>要点:</b>新記事を書き続けるより、既存記事を磨くほうが成果が出る局面は多い。「書く」と「直す」を車の両輪にする。</div>
+`}
+],
+expert: [
+{n:'第一講', t:'セールスライティングの型 — PASONAとQUEST', h:`
+<p>読者の行動を促す文章には、心理の流れに沿った「型」があります。代表的な2つを使い分けます。</p>
+<h3>新PASONAの法則</h3>
+<ol>
+<li><b>P</b>roblem:問題提起(記事を書いても読まれない)</li>
+<li><b>A</b>ffinity:共感(私も1年間PVゼロでした)</li>
+<li><b>S</b>olution:解決策の提示(構成の型を変えたら変わった)</li>
+<li><b>O</b>ffer:提案(その型をテンプレート化した教材)</li>
+<li><b>N</b>arrowing down:絞り込み(先着50名/今月末まで)</li>
+<li><b>A</b>ction:行動喚起(今すぐ受け取る)</li>
+</ol>
+<h3>QUESTフォーミュラ</h3>
+<ol>
+<li><b>Q</b>ualify:対象の絞り込み(宣言:「この記事は〜な人のためのものです」)</li>
+<li><b>U</b>nderstand:共感・理解</li>
+<li><b>E</b>ducate:教育(解決策の仕組みを教える)</li>
+<li><b>S</b>timulate:興奮させる(ベネフィットの提示)</li>
+<li><b>T</b>ransition:行動への移行</li>
+</ol>
+<div class="point-box"><b>要点:</b>型は「読者の感情の自然な変化」をなぞったもの。順番を暗記するのではなく、各段階で読者がどんな感情になっているかを想像しながら書く。</div>
+`},
+{n:'第二講', t:'媒体別最適化 — 同じ内容でも書き方は変わる', h:`
+<p>ブログ・X・Threads・メルマガ——媒体が変われば、読者の姿勢もアルゴリズムも変わります。プロは同じ素材を媒体ごとに書き分けます。</p>
+<h3>媒体ごとの特性</h3>
+<ul>
+<li><b>検索記事(SEO):</b>能動的な読者。網羅性と回答精度。読者は「答え」を探している</li>
+<li><b>SNS(X/Threads):</b>受動的な読者。1行目の引きがすべて。スクロールを止める設計。Threadsは特に返信(リプライ)が生まれる投稿が伸びやすく、「共感+余白(語りたくなる隙)」が鍵</li>
+<li><b>メルマガ/LINE:</b>すでに関係のある読者。一人に語りかける文体。件名(開封率)が第一関門</li>
+<li><b>LP:</b>購買直前の読者。縦一本の導線。疑念(本当に?自分にもできる?高くない?)を順に潰す</li>
+</ul>
+<h3>ワンソース・マルチユース</h3>
+<p>1本の記事から、要点をSNS投稿に、体験談をメルマガに、と展開する設計を最初から持つと、生産性が数倍になります。</p>
+<div class="point-box"><b>要点:</b>SNSでは「完成された正論」より「途中経過の本音」が反応を生む。媒体ごとに「読者との距離感」を調整するのがプロの仕事。</div>
+`},
+{n:'第三講', t:'法規と倫理 — 景品表示法・薬機法・ステマ規制', h:`
+<p>収益化ライティングには法律の知識が必須です。知らなかったでは済まされません。</p>
+<h3>景品表示法(景表法)</h3>
+<ul>
+<li><b>優良誤認:</b>実際より著しく良く見せる表示(「必ず稼げる」「業界No.1」※根拠なし)は違法</li>
+<li><b>有利誤認:</b>取引条件を実際より有利に見せる表示(常時セールなのに「今だけ半額」)も違法</li>
+</ul>
+<h3>ステマ規制(2023年10月〜)</h3>
+<p>広告であることを隠した宣伝は景表法違反です。アフィリエイトリンクを含む記事・投稿には「PR」「広告」の明示が必要です。</p>
+<h3>薬機法</h3>
+<p>医薬品・化粧品・健康食品について、承認されていない効能効果を書くことは違法です。「このサプリでシミが消える」はNG。体験談形式でも規制対象です。</p>
+<div class="point-box"><b>要点:</b>法規は「制約」ではなく「信頼の担保」。誠実な表示は短期の成約率を下げても、長期の信頼と収益を作る。断定を避け、根拠を示し、広告は広告と明示する。</div>
+`},
+{n:'第四講', t:'ブランドボイス — 誰が書いても同じ文章からの脱却', h:`
+<p>情報の正しさだけならAIでも書けます。エキスパートの差別化は<b>「その人が書いたとわかる声」</b>です。</p>
+<h3>ボイスを構成する要素</h3>
+<ul>
+<li><b>一人称と読者の呼び方:</b>(私/僕/筆者 × あなた/みなさん/読者さん)</li>
+<li><b>文体の温度:</b>断定が多いか、問いかけが多いか。硬いか、話し言葉に寄せるか</li>
+<li><b>固有の語彙・比喩:</b>自分の経験領域から引く例え(子育て、カメラ、資産形成など)</li>
+<li><b>スタンス:</b>何を推し、何を推さないか。全員に好かれようとしない</li>
+</ul>
+<h3>トンマナの文書化</h3>
+<p>「使う言葉・使わない言葉」「文末のパターン」「絵文字の扱い」をルール化したものがトンマナ(トーン&マナー)です。複数媒体・複数人での運用や、AIに文章生成を任せる際の指示書としても機能します。</p>
+<div class="point-box"><b>要点:</b>ボイスは「作る」より「発見する」もの。自分の過去の文章で反応が良かったものを並べ、共通するリズムと語彙を抽出する。</div>
+`},
+{n:'第五講', t:'データドリブンな改善 — 感覚を数字で検証する', h:`
+<p>プロは「良い文章が書けた気がする」で終わらせず、数字で検証します。</p>
+<h3>見るべき指標と対応する改善</h3>
+<ul>
+<li><b>表示回数×クリック率(CTR):</b>低ければタイトル・サムネの問題</li>
+<li><b>読了率・スクロール率:</b>離脱点の直前に問題(冗長・期待外れ・導線切れ)がある</li>
+<li><b>SNSの保存数・返信数:</b>「いいね」より深いエンゲージメント。アルゴリズム評価も高い傾向</li>
+<li><b>CTAクリック率・成約率(CVR):</b>訴求とオファーの整合性の問題</li>
+</ul>
+<h3>仮説→検証のサイクル</h3>
+<p>「タイトルに数字を入れたらCTRが上がるはず」→2週間計測→結果から次の仮説。一度に変えるのは1要素だけ。複数同時に変えると、何が効いたかわからなくなります。</p>
+<div class="point-box"><b>要点:</b>データは「書き手の感覚を否定するもの」ではなく「感覚を鍛える教師」。予想と結果のズレを記録し続けた人だけが、外さない感覚を手に入れる。</div>
+`},
+{n:'第六講', t:'編集者視点 — 自分の原稿に赤を入れる', h:`
+<p>エキスパートは書き手と編集者の二役を一人でこなします。編集者視点とは「読者の代理人」として原稿を疑う視点です。</p>
+<h3>編集者が原稿に入れる赤(チェック観点)</h3>
+<ul>
+<li><b>企画:</b>そもそもこのテーマは誰の何を解決するのか。既存記事との差は何か</li>
+<li><b>構成:</b>結論は最初にあるか。見出しだけで流れが追えるか。不要な章はないか</li>
+<li><b>事実:</b>数字・固有名詞・年号は一次情報で確認したか。リンク切れはないか</li>
+<li><b>表現:</b>ターゲットが知らない専門用語はないか。差別的・排他的な表現はないか</li>
+<li><b>体裁:</b>表記ゆれ(サーバー/サーバ)、全半角、単位の統一</li>
+</ul>
+<h3>表記統一とスタイルガイド</h3>
+<p>プロの現場には必ず表記ルール(記者ハンドブックやメディア独自規定)があります。個人でも「自分ルール表」を作り、迷いを無くすと執筆速度と品質が同時に上がります。</p>
+<div class="point-box"><b>要点:</b>書き手モードと編集者モードは同時に起動できない。「書く時は書き切る、直す時は疑い切る」と時間を分離する。</div>
+`},
+{n:'第七講', t:'情報設計 — 記事単位からサイト・アカウント単位へ', h:`
+<p>エキスパートは1記事の品質だけでなく、<b>コンテンツ群全体の設計</b>で成果を作ります。</p>
+<h3>トピッククラスター</h3>
+<p>中心となる「ピラー記事」(例:ブログの始め方・完全ガイド)と、それを支える「クラスター記事」(サーバー選び/キーワード選定/書き方)を内部リンクで結びます。専門性がテーマ単位で評価され、サイト全体の検索評価が上がります。</p>
+<h3>SNSアカウント設計</h3>
+<ul>
+<li><b>プロフィール:</b>誰の・何を・どう解決するかを一行で。実績は数字で</li>
+<li><b>投稿の役割分担:</b>認知を広げる投稿/信頼を深める投稿/行動を促す投稿の比率を設計(例:7:2:1)</li>
+<li><b>導線:</b>投稿→プロフィール→固定投稿・リンクという動線を意識して各パーツを書く</li>
+</ul>
+<div class="point-box"><b>要点:</b>単発のバズより「どの入口から入っても同じ結論(あなたの価値提案)に辿り着く」構造。1記事・1投稿はすべて、その構造の部品として書く。</div>
+`},
+{n:'第八講', t:'AI時代のライター — 使う側に回る', h:`
+<p>AIが文章を量産できる時代、人間のライターの価値は「AIにできないこと」と「AIを使いこなすこと」の両方にあります。</p>
+<h3>人間にしか書けないもの</h3>
+<ul>
+<li><b>一次体験:</b>実際に使った・失敗した・現場で見た、の記録はAIには生成できない</li>
+<li><b>スタンスと責任:</b>「私はこちらを推す」という意思決定と、その結果への責任</li>
+<li><b>関係性:</b>読者との継続的な対話から生まれる文脈</li>
+</ul>
+<h3>AIとの分業</h3>
+<ul>
+<li>AIが得意:構成案の壁打ち、表記チェック、要約、多媒体展開の下書き</li>
+<li>人間が担う:企画意図、一次情報、事実確認、最終的な声(ボイス)の調整</li>
+<li>AI出力の事実は必ず検証する。もっともらしい誤り(ハルシネーション)は混入する前提で扱う</li>
+</ul>
+<div class="point-box"><b>要点:</b>「AIに書かせた文章」と「AIと作った自分の文章」は別物。指示(プロンプト)の質は、ここまで学んだライティング原則の理解度に比例する。学んだ者ほどAIを使いこなせる。</div>
+`}
+]
+};
+/* ===================== マインドセット・コラム ===================== */
+const COLUMNS = {
+beginner: {t:'下手なまま、公開する', h:`
+<p>初級者が最初にぶつかる壁は、技術ではありません。「こんな文章を人に見せていいのか」という羞恥心です。</p>
+<p>ここで知っておくべき事実がひとつあります。<b>あなたの文章を、あなたほど厳しく読む人はこの世にいない</b>ということです。読者は流し読みし、少しでも役に立てば満足し、細部の拙さなど覚えていません。あなたが3日悩んだ一文を、読者は3秒で通過します。</p>
+<div class="column-quote">文章力は「書く量 × 公開の回数」でしか伸びない。書く量だけでは半分。</div>
+<p>公開には、下書きにはない効能があります。公開すると決めた瞬間に、読み手の目線が自分の中に生まれます。誰にも見せない文章では、この目線は絶対に育ちません。つまり「公開しながら学ぶ人」と「上手くなってから公開しようとする人」では、成長の仕組みそのものが違うのです。後者の「上手くなってから」は、構造的に永遠に来ません。合格ラインを自分で引く限り、そのラインは上達に合わせて逃げ続けるからです。</p>
+<p>だから初級のマインドセットはこれだけです。<b>60点で公開する。公開してから70点に直す。</b>Web文章は紙と違い、公開後にいくらでも直せます。この「あとで直せる」は、Webで書く者に与えられた最大の恩恵です。使わない手はありません。</p>
+<p>今日の一本は、明日のあなたから見れば必ず拙い。それは今日公開しない理由ではなく、今日公開していい理由です。どうせ明日は今日より上手いのだから、今日の水準の文章は今日しか書けません。</p>
+`},
+intermediate: {t:'他人の完成品と、自分の途中経過を比べない', h:`
+<p>中級に差しかかると、うまい書き手が目に入るようになります。知識が増えた分、差も見えるようになる。ここで多くの人が「あの人に比べて自分は」と筆が止まります。</p>
+<p>しかし、この比較には構造的な欺瞞があります。あなたが見ているのは他人の<b>完成品(推敲後・実績の上澄み)</b>で、比べているのは自分の<b>途中経過(下書き・試行錯誤)</b>です。相手の下書きも、ボツ原稿も、鳴かず飛ばずだった時期も、あなたには見えていません。</p>
+<div class="column-quote">比較するなら、唯一フェアな相手は「先月の自分」だけ。</div>
+<p>もうひとつ、中級で訪れる罠があります。型(PREP、構成、ペルソナ)を学ぶほど、「型どおりに書けているか」が気になって、書く速度が落ちる時期です。これは退化ではなく、成長の通過点です。自転車の補助輪を外した直後は、補助輪付きより遅くなるのと同じです。型を意識して遅くなる期間を抜けると、型が無意識に降りてきて、速く正確に書けるようになります。</p>
+<p>この時期にやるべきことは二つ。<b>一つの記事にすべての型を詰め込もうとしない</b>こと(今日はPREPだけ、明日はリード文だけ、と一点練習にする)。そして<b>数値目標を「質」ではなく「行動」に置く</b>こと。「良い記事を書く」は測れませんが、「週2本公開する」は測れます。測れる目標だけが、あなたを前に運びます。</p>
+`},
+advanced: {t:'反応がない期間を、どう生き延びるか', h:`
+<p>上級の技術を身につけても、成果はすぐには出ません。SEOは評価まで数ヶ月かかり、SNSのフォロワーは非線形にしか増えません。この「正しくやっているのに反応がない期間」が、最も多くの書き手を脱落させます。</p>
+<p>まず、この期間の正体を知ってください。成果が出ないのではなく、<b>成果が「見えない場所」に溜まっている</b>のです。検索エンジンの評価、読者の記憶、あなた自身の技術。どれも水面下で蓄積し、閾値を超えた瞬間に一気に可視化されます。竹は地上に出るまで数年、地下で根を張り続けると言われます。伸びていなかったのではなく、伸びる準備が見えなかっただけです。</p>
+<div class="column-quote">数字は遅れてやってくる。今日の数字は、数ヶ月前のあなたの成績表にすぎない。</div>
+<p>この期間を生き延びる実務的な方法は、<b>「結果指標」と「行動指標」を分けて記録する</b>ことです。PVやフォロワー(結果指標)は自分で操作できません。しかし公開本数、リライト本数、分析した競合記事数(行動指標)は完全に自分の管理下にあります。落ち込んだ日は結果指標を見るのをやめ、行動指標だけを見る。行動が積み上がっているなら、あなたは前進しています。</p>
+<p>そしてもうひとつ。否定的な反応や無反応から「自分には向いていない」という結論を引き出さないこと。データが示すのは常に「この記事のこの部分が読者に合わなかった」という<b>個別の事実</b>であって、あなたという人間への評価ではありません。記事への反応と自分の価値を切り離せた書き手だけが、データを恐れず改善に使えるようになります。</p>
+`},
+expert: {t:'書くことを、自分の証明にしない', h:`
+<p>エキスパートの最後の関門は、技術ではなく心の置き所です。長く書き続けた人ほど、いつの間にか文章に「自分の価値の証明」を背負わせています。伸びた投稿は自分が認められた証、伸びない記事は自分が否定された証——この等式を持ったままでは、プロとして淡々と書き続けることができません。</p>
+<p>一流の職人を観察すると、共通点があります。彼らは作品に全力を注ぎますが、作品の評価と自分の存在価値を混同しません。評価は市場との対話の材料であり、人格の審判ではない。だから彼らは失敗作から平然と学び、成功作に居座らず、次を作れます。</p>
+<div class="column-quote">文章はあなたの分身ではなく、あなたの「仕事」だ。仕事は改善できる。分身は傷つくだけだ。</div>
+<p>この分離ができると、実務上の強力な変化が起きます。第一に、<b>フィードバックの解像度が上がります</b>。批判を「痛み」として一括処理せず、「使える指摘」と「無視していいノイズ」に仕分けられるようになります。第二に、<b>量産が可能になります</b>。一本一本が自分の証明なら、一本に無限の推敲を注ぎたくなる。ただの仕事なら、定めた品質基準を満たした時点で出荷できます。プロの多作は、才能ではなくこの心理的分離の産物です。</p>
+<p>最後に。ここまで学んだあなたは、もう「書けない人」ではありません。書けないと感じる日があるとすれば、それは技術の不足ではなく、一本の文章に背負わせている意味が重すぎるだけです。荷物を降ろしてください。今日書く一本は、あなたの生涯を賭けた代表作ではなく、長い仕事の中の一本です。だからこそ、気楽に、しかし誠実に書ける。それがエキスパートの背中です。</p>
+`}
+};
+
+/* ===================== 昇格テスト問題(選択肢は表示時にシャッフル) ===================== */
+const QUESTIONS = {
+beginner: [
+{q:'「一文一義」の意味として正しいものは?',o:['一つの文に一つの意味だけを込めること','一つの記事に一つの主張だけを書くこと','一つの段落を一文で書くこと','一義的に正しい文だけを書くこと'],a:0,e:'一文一義は「1つの文=1つの情報」の原則。Webの流し読みに耐える文の基本です。'},
+{q:'Webライティングで一文の長さの目安は?',o:['40〜60文字','100〜120文字','20文字以内','長さは一切気にしなくてよい'],a:0,e:'厳密な制限ではありませんが、40〜60文字を超えたら分割を検討します。'},
+{q:'次のうち、文を分割すべきサインはどれ?',o:['「〜が、」「〜ので、」が一文に2回以上ある','読点が1つある','主語が文頭にある','文末が「です」で終わる'],a:0,e:'接続助詞の連続は文が長くなる最大の原因。特に逆接でない「〜が、」に注意。'},
+{q:'「私の夢は、世界中を旅したいです。」の問題点は?',o:['主語と述語がねじれている','読点の位置が悪い','漢字が多すぎる','敬語が不適切'],a:0,e:'「夢は」は「〜することです」で受ける必要があります。「旅したいです」で受けられる主語は「私は」。'},
+{q:'「私の目標は、毎日記事を更新したいです。」の正しい修正は?',o:['私の目標は、毎日記事を更新することです。','私の目標は、毎日記事を更新したいことです。','私の目標を、毎日記事を更新したいです。','修正の必要はない'],a:0,e:'主語「目標は」に対応する述語は「〜することです」。'},
+{q:'文のねじれを見つける最も有効な方法は?',o:['主語と述語だけを抜き出して対応を確認する','文字数を数える','漢字の数を数える','接続詞を数える'],a:0,e:'修飾語を取り除き、主語+述語だけで文が成立するか確認するのが基本です。'},
+{q:'「〜することができます」の適切な言い換えは?',o:['〜できます','〜することが可能でございます','〜する能力を有します','言い換えてはいけない'],a:0,e:'「することができる」は代表的な冗長表現。「できる」で意味は変わりません。'},
+{q:'次のうち重言(意味の重複)はどれ?',o:['まず最初に','とりあえず','要するに','たとえば'],a:0,e:'「まず」と「最初に」は同じ意味。「まず」だけで十分です。'},
+{q:'「あとで後悔しないように準備しましょう」の問題点は?',o:['「あとで」と「後悔」が重言になっている','敬語が二重になっている','主語がない','句読点がない'],a:0,e:'後悔は「あとで悔やむ」こと。「後悔しないように」だけで足ります。'},
+{q:'次のうち冗長表現を含まない文は?',o:['この教材は初心者に役立ちます。','この教材は初心者の方に役立てることができます。','この教材というものは初心者に役立つものになります。','この教材はまず最初に初心者に役立ちます。'],a:0,e:'「〜の方」「〜することができる」「〜というもの」「〜になります」「まず最初に」はすべて削れる表現です。'},
+{q:'「今日は雨なので、傘を持って行った方がいいと思われます。」を簡潔にすると?',o:['今日は雨なので、傘を持って行きましょう。','今日は雨天につき、傘の携行を推奨いたします。','今日は雨が降っているという状況なので、傘を持参することをおすすめします。','本日は降雨のため、傘を持って行った方がいいと思われます。'],a:0,e:'推量の「思われます」を削り、提案の形で言い切ると簡潔で伝わります。'},
+{q:'読みやすい文章の漢字比率の目安は?',o:['2〜3割','5〜6割','8割以上','1割未満'],a:0,e:'漢字が3割を超えると画面が黒く重い印象になります。'},
+{q:'ひらがなに開くべき表記はどれ?',o:['「〜する事が出来る」の「事」「出来る」','「東京」','「会議」','「執筆」'],a:0,e:'形式名詞の「こと」、補助的な「できる」はひらがなが原則です。'},
+{q:'「〜してください」と「〜して下さい」の使い分けで正しいのは?',o:['補助動詞なら「ください」、「くれ」の意味の実質動詞なら「下さい」','常に「下さい」が正しい','常にどちらでもよい','文頭なら漢字、文末ならひらがな'],a:0,e:'「資料を下さい(=くれ)」は漢字、「ご確認ください(補助動詞)」はひらがなが標準的な使い分けです。'},
+{q:'「更に・但し・予め」のWebでの標準的な表記は?',o:['さらに・ただし・あらかじめ','そのまま漢字でよい','サラニ・タダシ・アラカジメ','更に・ただし・予め'],a:0,e:'副詞や接続詞は、ひらがなに開くのがWebの読みやすさの定石です。'},
+{q:'読点(、)の第一の役割は?',o:['誤読を防ぐこと','息継ぎの位置を示すこと','文字数を増やすこと','リズムを付けること'],a:0,e:'「ここではきものを脱ぐ」のような誤読を防ぐのが読点の最重要機能です。'},
+{q:'一文に読点が3つ以上あるとき、まず検討すべきことは?',o:['文そのものを分割する','読点をすべて削除する','句点に置き換える','太字にする'],a:0,e:'読点が多い=文が長すぎるサイン。読点の調整より文の分割が先です。'},
+{q:'読点を打つ位置として適切なのは?',o:['長い主語の直後','すべての単語の間','文末','漢字の直後は必ず'],a:0,e:'「Webライティングを学び始めた人は、」のように長い主語の後に打つと構造が明確になります。'},
+{q:'同じ文末(〜です等)を連続させてよい回数の目安は?',o:['2回まで','5回まで','制限なし','1回もダメ'],a:0,e:'3連続すると単調さが目立ちます。2回までを目安に文末を変化させます。'},
+{q:'体言止めの使い方として正しいのは?',o:['効果的だが多用せず、記事内で数回にとどめる','すべての文を体言止めにする','Webでは使用禁止','見出しでは禁止'],a:0,e:'体言止めはリズムを作りますが、多用すると乱暴で舌足らずな印象になります。'},
+{q:'「ですます調」と「である調」について正しいのは?',o:['一つの記事内では混在させない','交互に使うとリズムが良い','ですます調が常に正しい','である調が常に正しい'],a:0,e:'敬体と常体の混在は違和感の元。媒体・記事単位でどちらかに統一します。'},
+{q:'Webで指示語(これ・それ)を減らすべき理由は?',o:['流し読みの読者は指示語が指す内容を覚えていないから','指示語は文法的に誤りだから','SEOでペナルティを受けるから','文字数が増えるから'],a:0,e:'流し読み前提のWebでは、指示語の指す先を読者が保持していないため、名詞を繰り返す方が親切です。'},
+{q:'「美しい富士山の写真」が曖昧な理由は?',o:['「美しい」が富士山と写真のどちらを修飾するか不明だから','富士山が固有名詞だから','写真という言葉が抽象的だから','形容詞を使っているから'],a:0,e:'修飾語の係り先が二通りに読めます。「富士山の美しい写真」のように語順で解消します。'},
+{q:'修飾語の位置の原則として正しいのは?',o:['修飾語は被修飾語の直前に置く','修飾語は文頭に置く','修飾語は文末に置く','位置は自由でよい'],a:0,e:'修飾語と被修飾語が離れるほど曖昧になります。基本は直前です。'},
+{q:'「成果が出ないわけではありません」の改善案は?',o:['成果は出ます','成果が出ないことはなくはないです','成果が出る可能性も否定できません','改善不要'],a:0,e:'二重否定は読者に変換の負担を強います。肯定形で言い切るのが原則です。'},
+{q:'二重否定を避けるべき主な理由は?',o:['読者が頭の中で一度変換する負担が生じるから','文法的に誤りだから','文字数が減るから','検索順位が下がるから'],a:0,e:'「〜ないわけではない」は理解に一手間かかり、主張も弱く曖昧になります。'},
+{q:'「この機能は多くの人に利用されています」を力強くすると?',o:['多くの人がこの機能を利用しています','この機能は多くの人に利用されているところです','この機能は利用されがちです','変更の必要はない'],a:0,e:'受動態を能動態にすると「誰が何をするか」が明確になり、文が力強くなります。'},
+{q:'受動態が適切な場面は?',o:['動作の主体が不明、または重要でない場合','常に受動態が良い','強調したい場合は常に','文末を揃えたい場合'],a:0,e:'「この寺は8世紀に建てられた」のように主体が不明・不要な場合は受動態が自然です。'},
+{q:'「〜したいと思います」の簡潔な言い換えは?',o:['〜します','〜したく思う次第です','〜する所存でございます','〜したいという気持ちがあります'],a:0,e:'意思を弱める婉曲表現。「紹介したいと思います」→「紹介します」で十分です。'},
+{q:'「料金の方はこちらになります」の問題点は?',o:['「の方」と「になります」が不要な冗長表現','敬語が足りない','主語がない','句読点がない'],a:0,e:'「料金はこちらです」で十分。「〜の方」「〜になります」は接客語由来の冗長表現です。'},
+{q:'次のうち適切な表記は?',o:['お問い合わせはフォームからお願いします','お問い合わせはフォームからお願い致します。宜しくお願いします','御問い合わせはフォームから御願いします','お問い合わせはフォームからおねがいします'],a:0,e:'「致します」「宜しく」は補助的な用法ではひらがなが標準です。'},
+{q:'「見れる」「食べれる」のような表現の名称と扱いは?',o:['ら抜き言葉。書き言葉では「見られる」「食べられる」が標準','い抜き言葉。書き言葉でも問題ない','正式な文法。推奨される','方言。地域によっては正しい'],a:0,e:'話し言葉では定着していますが、書き言葉(特に仕事の文章)では「ら」を入れるのが標準です。'},
+{q:'「していきたいと思っています」が冗長な理由は?',o:['「していく」「たい」「思う」と婉曲が三重になっているから','敬語だから','ひらがなが多いから','現在形だから'],a:0,e:'意思表現の重ね掛けです。「します」まで削れます。'},
+{q:'「約10分ほどかかります」の問題点は?',o:['「約」と「ほど」が重複している','数字を使っている','ひらがなが多い','丁寧すぎる'],a:0,e:'「約10分」か「10分ほど」のどちらかにします。'},
+{q:'「頭痛が痛い」と同じタイプの誤りはどれ?',o:['違和感を感じる','頭が痛い','痛みがある','頭痛がする'],a:0,e:'「違和感を感じる」は重言。「違和感がある」「違和感を覚える」とします。'},
+{q:'「継続が重要です。継続しないと成果は出ません。継続を意識しましょう。」のように同じ単語が続くときの対処は?',o:['言い換え・文の統合で繰り返しを減らす','太字にして目立たせる','すべて指示語に置き換える','気にしなくてよい'],a:0,e:'同語の連発は稚拙な印象を与えます。ただしWebでは指示語より名詞の繰り返しが優先されるため、「減らす」バランスが重要です。'},
+{q:'「シュミレーション」「コミニュケーション」という表記の問題は?',o:['正しくは「シミュレーション」「コミュニケーション」','どちらの表記でもよい','カタカナ語は自由に書いてよい','正しくは「シュミレイション」「コミニケーション」'],a:0,e:'頻出の誤表記です。誤字は記事全体の信頼性を下げます。'},
+{q:'「彼は歌が上手いし、料理もできるし、性格も良いし、みんなに好かれています。」の主な問題は?',o:['「〜し、」の連続で文が長い','敬語がない','漢字が少ない','体言止めがない'],a:0,e:'並列助詞の連続も文を長くします。文を分けるか箇条書きを検討します。'},
+{q:'漢字とひらがなの使い分けの基準として正しいのは?',o:['実質的な意味を持つ動詞は漢字、補助的な役割ならひらがな','すべて漢字が正式','すべてひらがなが親切','五十音順で決める'],a:0,e:'「資料を頂く(実質)」と「ご覧いただく(補助)」の使い分けが典型です。'},
+{q:'「ご確認の上」と「ご確認のうえ」、Webで推奨されるのは?',o:['ご確認のうえ(形式名詞は開く)','ご確認の上(漢字が正式)','ご確認のウエ','どちらも誤り'],a:0,e:'形式名詞「うえ・とき・こと・もの」はひらがなに開くのが読みやすさの定石です。'},
+{q:'「開始することが決定いたしました」を簡潔にすると?',o:['開始が決まりました','開始することに決定することになりました','開始という運びと相成りました','変更不要'],a:0,e:'名詞+する+決定+いたしました、と間延びしています。動詞を直接使うと締まります。'},
+{q:'一文が長くなる根本原因として最も多いのは?',o:['複数の情報を一文に詰め込んでいる','語彙力の不足','漢字の使いすぎ','句読点の不足'],a:0,e:'情報の詰め込みが原因。句読点の追加は対症療法で、分割が根治療法です。'},
+{q:'「なので、この方法がおすすめです。」の文頭「なので」の問題は?',o:['話し言葉であり、書き言葉では「そのため」等が適切','逆接として誤り','ひらがなだから','短すぎるから'],a:0,e:'「なので」の文頭使用は話し言葉です。書き言葉では「そのため」「したがって」を使います。'},
+{q:'音読が推敲に有効な理由は?',o:['目は誤りを補完するが、耳はリズムの乱れや違和感を検出しやすいから','声が良くなるから','記憶に定着するから','速く読めるから'],a:0,e:'黙読では脳が誤字や不自然さを自動補正します。音読で詰まる場所は修正候補です。'},
+{q:'「可能性は無くは無いです」の適切な修正は?',o:['可能性はあります','可能性が無いことも無くは無いです','可能性はゼロではなくもない','修正不要'],a:0,e:'二重否定(さらに三重に近い)は肯定形へ。曖昧にしたい心理が生む表現ですが、読者には不親切です。'},
+{q:'「私は思うのですが、たぶんこの商品はおそらく良いものではないかと思います。」の問題は?',o:['推量表現が重複し、主張が極端に弱い','断定が強すぎる','専門用語が多い','文が短すぎる'],a:0,e:'「思う・たぶん・おそらく・ではないか・思います」と保険をかけすぎです。「この商品は良いものだと思います」で十分。'},
+{q:'表記ゆれの例として正しいのは?',o:['同じ記事内で「サーバー」と「サーバ」が混在する','漢字とひらがなを使い分ける','改行の位置が変わる','文字サイズが変わる'],a:0,e:'同一語の表記が揺れると、雑な印象を与え信頼性を損ないます。記事内では統一します。'},
+{q:'「とても・すごく・かなり」などの強調語の扱いは?',o:['多用すると効果が薄れるため、本当に強調したい箇所に絞る','多いほど熱意が伝わる','必ずすべて削除する','漢字で書く'],a:0,e:'強調語のインフレは文章全体の信頼を下げます。可能なら数字や事実に置き換えます。'},
+{q:'改行・段落分けについてWebで適切なのは?',o:['意味のまとまりごとに段落を分け、画面上の圧迫感を減らす','改行は一切しない','一文ごとに必ず3行空ける','段落は1記事に1つ'],a:0,e:'スマホ画面では文字の塊が離脱を生みます。2〜4文程度で適度に段落を区切ります。'},
+{q:'初級レベルの文章術の目的を一言で言うと?',o:['読者に負担をかけず、正確に伝わる文を書くこと','美しい文学表現を身につけること','検索順位を上げること','文字数を稼ぐこと'],a:0,e:'初級の技術(一文一義・冗長削除・表記)はすべて「読者の認知負担を減らす」ためにあります。'}
+],
+intermediate: [
+{q:'Webライティングで結論を最初に書くべき最大の理由は?',o:['読者は数秒で読むか離脱するかを判断するから','文字数を節約できるから','SEOのルールだから','起承転結が古いから'],a:0,e:'Webの読者は「続きを読んでくれる」保証がありません。冒頭で価値を示す必要があります。'},
+{q:'PREP法の正しい順序は?',o:['結論→理由→具体例→結論','理由→結論→具体例→提案','問題→共感→解決→行動','序論→本論→結論→補足'],a:0,e:'Point(結論)→Reason(理由)→Example(具体例)→Point(結論の再提示)です。'},
+{q:'PREP法のE(Example)を省略すべきでない理由は?',o:['主張と理由だけでは読者の頭にイメージが湧かず、納得に至らないから','文字数が足りなくなるから','Eがないと文法的に誤りだから','検索エンジンが具体例を要求するから'],a:0,e:'具体例は読者の頭に絵を描かせます。「正しいが動かない文章」は具体例の欠如が原因のことが多いです。'},
+{q:'PREP法が使える単位として正しいのは?',o:['段落単位でも記事全体でも使える','記事全体のみ','段落のみ','タイトルのみ'],a:0,e:'見出しごとにPREPを回すと、どこから読んでも意味の通る記事になります。'},
+{q:'良い見出し設計の条件は?',o:['見出しだけ読んで記事の全体像がわかる','見出しはすべて疑問形にする','見出しは短いほど良い','見出しに結論を書かない'],a:0,e:'読者はまず見出しを拾い読みします。見出し群が記事の要約として機能するのが理想です。'},
+{q:'見出しの階層について正しいのは?',o:['H2の中にH3を置き、階層を飛ばさない','H2の次はH4でもよい','H3の中にH2を置く','階層は自由でよい'],a:0,e:'階層の飛ばし・逆転は読者にも検索エンジンにも構造を誤解させます。'},
+{q:'「ポイント3つ」と「初心者が特化ブログを選ぶべき3つの理由」、良い見出しはどちらでなぜ?',o:['後者。見出し単体で内容(結論)が伝わるから','前者。短いから','後者。文字数が多いから','どちらも同じ'],a:0,e:'流し読みの読者に対し、見出しは「読まなくても要点が伝わる」情報量を持つべきです。'},
+{q:'1つのH2セクションの本文の目安は?',o:['300〜600字。長くなるならH3で分割','50字以内','2,000字以上','制限なし'],a:0,e:'一つの見出しの下が長すぎると読者が迷子になります。分割のサインです。'},
+{q:'本文より先に見出し構成を作るべき理由は?',o:['論理の流れを先に確定でき、執筆中に迷子にならないから','見出しの方が書きやすいから','本文は重要でないから','ツールの仕様上必要だから'],a:0,e:'骨格が決まれば本文は「埋める作業」になります。構成に執筆時間の3割を使う価値があります。'},
+{q:'リード文の最重要の役割は?',o:['本文を読み進めてもらうこと','記事の全内容を要約すること','キーワードを詰め込むこと','著者の経歴を伝えること'],a:0,e:'リード文は「予告編」。読者が「自分に関係ある」と感じれば本文へ進みます。'},
+{q:'リード文に入れる要素として適切でないのは?',o:['記事の結論に至る詳細な論証','読者の悩みへの共感','この記事でわかること','読み終えたあとのメリット'],a:0,e:'詳細な論証は本文の仕事です。リードは共感・内容予告・メリット提示に絞ります。'},
+{q:'リード文を書くタイミングとして推奨されるのは?',o:['本文をすべて書き終えたあとに書く(書き直す)','必ず最初に完成させて変更しない','書かなくてよい','公開の1週間後'],a:0,e:'全体像が固まってからのほうが正確な予告編が書けます。最初に仮で書き、最後に直すのが実務的です。'},
+{q:'「多くの人が短期間で成果を出しています」の改善方針は?',o:['「受講生50人中32人が3ヶ月で達成」のように数字に置き換える','「本当に多くの人が」と強調する','「たくさんの方々が」と丁寧にする','太字にする'],a:0,e:'曖昧語(多くの・短期間・成果)を数字と具体で置き換えると説得力が生まれます。'},
+{q:'「抽象と具体のはしご」とは?',o:['主張(抽象)と事例(具体)を往復して書くこと','難しい言葉から簡単な言葉に直すこと','見出しを階層化すること','箇条書きを使うこと'],a:0,e:'抽象だけでは伝わらず、具体だけでは応用が利きません。往復が理解を作ります。'},
+{q:'箇条書きにすべき目安は?',o:['3つ以上の並列情報があるとき','2文以上の文章があるとき','数字が出てきたとき','常に箇条書きが良い'],a:0,e:'並列情報が3つ以上文中に埋まっていると読みにくくなります。箇条書きで視認性を上げます。'},
+{q:'箇条書きの作法として正しいのは?',o:['項目の文体・形を揃える','項目ごとに文体を変えて変化をつける','1項目は長いほど良い','項目数は多いほど良い'],a:0,e:'「値段が安い/軽さ/持ち運びに便利です」のような不揃いは読みにくさの元です。'},
+{q:'箇条書きの項目数の目安は?',o:['3〜7個。超えるならグループ化','2個まで','10個以上が望ましい','制限なし'],a:0,e:'多すぎる箇条書きは一覧性を失います。カテゴリ分けして階層化します。'},
+{q:'箇条書きの直前に必要なものは?',o:['導入文(「基準は次の3つです」等)','空行3つ','画像','別の箇条書き'],a:0,e:'文脈なしの「裸の箇条書き」は、何のリストなのか読者にわかりません。'},
+{q:'順序に意味がある手順を箇条書きにする場合は?',o:['番号付きリストを使う','黒点リストを使う','順番をランダムにする','箇条書きにしない'],a:0,e:'手順・ランキングなど順序が情報を持つ場合は番号付き、並列なら黒点が原則です。'},
+{q:'削ってはいけない接続詞の代表は?',o:['逆接(しかし・ただし)','順接(そして)','並列(また)','添加(さらに)'],a:0,e:'流れが反転する予告は読者に必須です。順接は文脈で伝わるため削れることが多いです。'},
+{q:'接続詞を削るかどうかの判断基準は?',o:['削っても意味が通るなら削る','偶数個になるよう削る','文頭のものはすべて削る','一切削らない'],a:0,e:'接続詞は少ないほど文が締まりますが、論理の追跡に必要なものは残します。'},
+{q:'段落の頭が「また」「さらに」ばかりになる原因は?',o:['構成が並列の羅列になっており、論理の流れがない','語彙力の不足','敬語の誤り','文字数の不足'],a:0,e:'添加の接続詞の連続は「並べているだけ」のサイン。構成の見直しが必要です。'},
+{q:'読者ペルソナを「一人」まで絞る理由は?',o:['使う言葉・説明の深さ・例え話がすべて具体的に決まるから','一人にしか読まれないから','ペルソナが多いと費用がかかるから','SEOの要件だから'],a:0,e:'「みんな向け」は誰にも刺さりません。一人に深く刺さる文章が、結果的に同じ悩みを持つ多数に届きます。'},
+{q:'ペルソナ設定に含めるべき項目として適切なのは?',o:['悩み・知識レベル・検索しそうな言葉','血液型と星座','好きな色','利き手'],a:0,e:'文章の設計に直結する属性(悩み・知識・検索行動)が重要です。'},
+{q:'「過去の自分」をペルソナにする利点は?',o:['悩み・知識レベル・検索語がリアルにわかる','調査が不要で楽だから手抜きできる','誰にでも当てはまるから','自分の話だけ書けるから'],a:0,e:'実在した読者像なので解像度が最も高く、共感の精度も上がります。'},
+{q:'専門用語を使ってよいかの判断基準は?',o:['ペルソナの知識レベルで判断する','使わないほうが常に良い','多いほど専門性が出る','文字数で判断する'],a:0,e:'読者が知っている用語なら説明不要、知らないなら言い換えか用語解説が必要です。'},
+{q:'「読者の疑問に先回りする」構成とは?',o:['各見出しを読み終えた読者が次に抱く疑問に、次の見出しで答える','読者の質問をコメント欄で募集する','FAQをすべて冒頭に置く','疑問形の見出しだけで構成する'],a:0,e:'疑問→答え→次の疑問の連鎖が、読了率を作ります。'},
+{q:'記事タイトルの役割として最も重要なのは?',o:['検索結果やSNSでクリックされること','著者の個性を示すこと','記事の全内容を網羅すること','長くて詳しいこと'],a:0,e:'タイトルはクリックされなければ存在しないのと同じです。内容の要約かつ「読みたくなる」表現が必要です。'},
+{q:'タイトルに数字を入れる効果は?',o:['具体性が増し、内容量の予測がついてクリック率が上がりやすい','検索順位が必ず上がる','文字数が稼げる','権威性が出る'],a:0,e:'「コツ5選」「3ステップ」など、数字は情報の分量と具体性を予告します。'},
+{q:'記事タイトルの文字数の一般的な目安は?',o:['30字前後(検索結果で省略されにくい長さ)','100字以上','5字以内','制限なし'],a:0,e:'検索結果では長すぎるタイトルは末尾が省略されます。重要な言葉は前半に置きます。'},
+{q:'「網羅性の高い長い記事」が必ずしも良くない理由は?',o:['ペルソナに不要な情報は離脱の原因になるから','長い記事はSEOで不利だから','書くのが大変だから','短い記事が流行しているから'],a:0,e:'情報量ではなく「読者の疑問への回答精度」が価値です。不要情報は捨てる勇気が必要です。'},
+{q:'H2見出しが「基本について」「応用について」「その他」となっている構成の問題は?',o:['見出しから内容が予測できず、拾い読みに耐えない','漢字が多い','短すぎる','階層が深すぎる'],a:0,e:'「〜について」は情報ゼロの見出しです。結論や具体を見出しに入れます。'},
+{q:'「まとめ」セクションの役割として適切なのは?',o:['要点の再確認と、次の行動の提示','新しい情報の追加','本文の全文再掲','広告の羅列'],a:0,e:'まとめで初出の情報を出すと構成の破綻です。要点整理と行動喚起に徹します。'},
+{q:'段落の最初の一文(トピックセンテンス)の理想は?',o:['その段落の要点を一文で示す','必ず疑問形にする','前段落の繰り返し','挨拶文'],a:0,e:'各段落の一文目だけを拾い読みしても流れがわかる状態が理想です。'},
+{q:'「こちらの記事では〜について書いていこうかなと思います」というリード文の問題は?',o:['冗長で自信がなく、内容の予告にもなっていない','敬語が過剰','短すぎる','結論を言い切っている'],a:0,e:'「〜について」「書いていこうかな」は情報も意思も曖昧。何がわかる記事かを言い切ります。'},
+{q:'比較記事(A vs B)の構成で重要なのは?',o:['比較の軸(基準)を先に明示する','Aの情報だけ詳しく書く','結論を書かない','価格だけ比較する'],a:0,e:'軸(価格・機能・サポート等)が先に示されないと、読者は情報を整理できません。'},
+{q:'表(テーブル)を使うべき場面は?',o:['複数項目×複数軸の比較情報があるとき','文章が書けないとき','すべての記事で必ず','結論を隠したいとき'],a:0,e:'2次元の情報(商品×比較軸など)は文章より表が圧倒的に伝わります。'},
+{q:'「読者の検索した言葉」をタイトルや見出しに含める理由は?',o:['読者が「自分の探している答えがある」と認識できるから','文字数が増えるから','飾りとして見栄えが良いから','含めると必ず1位になるから'],a:0,e:'検索語との一致は読者への「あなたの疑問に答えます」というサインになります。'},
+{q:'ペルソナの「知識レベル」を外した場合に起きることは?',o:['説明が難しすぎるか簡単すぎて、読者が離脱する','文字数が変わる','句読点が増える','特に問題ない'],a:0,e:'初心者に専門用語の羅列、上級者に基礎の長説明は、どちらも「自分向けではない」と判断されます。'},
+{q:'記事構成を作る際、競合記事(検索上位)を見る目的は?',o:['読者の求める要素の把握と、欠けている要素(差別化)の発見','文章をコピーするため','デザインを真似るため','見る必要はない'],a:0,e:'上位記事は「検索エンジンが評価した回答例」。共通要素は必須、欠落は差別化のチャンスです。'},
+{q:'導入で「共感」を書く際の注意点は?',o:['ペルソナの実際の悩みに即した具体的な共感にする','誰にでも当てはまる一般論を並べる','悩みを大げさに煽る','共感は不要'],a:0,e:'「毎日忙しいですよね」のような一般論は共感になりません。具体的な場面を描写します。'},
+{q:'「見出しだけ音読する」チェックの目的は?',o:['構成が一つの流れ(物語)として繋がっているか確認する','発声練習','誤字の発見','文字数の確認'],a:0,e:'見出しの流れが「読者の疑問の変化」と一致していれば、構成は合格です。'},
+{q:'1記事1テーマの原則の理由は?',o:['テーマが複数あると、どの読者にとっても半分が無関係な記事になるから','長い記事が書けないから','タイトルが付けにくいから','画像が増えるから'],a:0,e:'「ブログの始め方と確定申告」のような複合記事は、検索意図の異なる読者どちらにも刺さりません。'},
+{q:'文章の「リズム」を作る要素として適切なのは?',o:['文の長短の変化と文末のバリエーション','すべての文を同じ長さにする','読点を多用する','漢字を増やす'],a:0,e:'短い文と長い文の緩急、文末の変化がリズムを生みます。'},
+{q:'「言いたいことが多すぎて記事がまとまらない」ときの対処は?',o:['テーマを分割して複数の記事にする','全部1記事に詰め込む','箇条書きだけで構成する','書くのをやめる'],a:0,e:'まとまらない=テーマが複数ある証拠。1記事1テーマに分割すれば、それぞれが明確になります。'},
+{q:'冒頭に結論を書くと「読者が離脱してしまう」という懸念への正しい理解は?',o:['結論を知った読者は「なぜ?」「具体的には?」を知りたくなり、むしろ読み進める','懸念は正しいので結論は最後に書く','結論は書かないのが正解','結論を暗号化する'],a:0,e:'結論の提示は興味の入口です。理由と具体例への期待が読了を生みます。'},
+{q:'スマホでの読みやすさに配慮した書き方は?',o:['段落を短めにし、適度に改行・見出し・箇条書きで視覚的な休憩を作る','PCと同じ書き方でよい','1画面に文字を詰め込む','フォントを小さくする'],a:0,e:'Webの閲覧の主流はスマホです。文字の塊は画面上の圧迫感となり離脱を生みます。'},
+{q:'「この記事を読めば全てがわかります!絶対に損しません!」という導入の問題は?',o:['過剰な約束は信頼を損ない、期待外れによる離脱を生む','控えめすぎる','文字数が少ない','結論がない'],a:0,e:'誇大な予告は読後の満足度を下げます。約束は記事が実際に果たせる範囲にします。'},
+{q:'記事の「読了率」を最も左右する構成要素は?',o:['リード文(冒頭)の質','まとめの長さ','画像の枚数','著者プロフィール'],a:0,e:'離脱の大半は冒頭で起きます。リード文の改善は読了率改善の最優先事項です。'},
+{q:'中級(構成力)の学びを一言でまとめると?',o:['読者の疑問と感情の流れを設計してから書く','とにかく速く書く','美文を目指す','文字数を最大化する'],a:0,e:'中級の本質は「書く前の設計」。結論ファースト・PREP・見出し・リードはすべて読者の流れの設計図です。'}
+],
+advanced: [
+{q:'SEOライティングの本質は?',o:['検索意図(なぜその言葉で検索したか)への回答精度','キーワードの出現回数を増やすこと','文字数を最大化すること','被リンクの購入'],a:0,e:'小手先のテクニックではなく、検索した人の疑問に最も的確に答えることが評価の中心です。'},
+{q:'「ブログ 始め方」というクエリの分類は?',o:['Doクエリ(やりたい)','Knowクエリ(知りたい)','Goクエリ(行きたい)','Buyクエリ(買いたい)'],a:0,e:'行動の手順を求める検索です。手順・準備物・つまずきポイントを提示する記事が適合します。'},
+{q:'「カメラ 初心者 おすすめ」というクエリの分類は?',o:['Buyクエリ(比較・購入検討)','Goクエリ','Knowクエリ','クエリではない'],a:0,e:'購入前の比較検討段階です。選定基準と比較、具体的な推奨が求められます。'},
+{q:'「Amazon ログイン」と検索する人に長文の解説記事が不適切な理由は?',o:['Goクエリであり、目的のページに到達したいだけだから','Amazonの記事は書けないから','文字数が足りないから','画像が必要だから'],a:0,e:'特定サイトへの到達が目的の検索に、解説は不要です。クエリの種類で書くべき内容が変わります。'},
+{q:'顕在ニーズと潜在ニーズの違いは?',o:['自覚している欲求と、その裏にある自覚されていない欲求','新しいニーズと古いニーズ','大人のニーズと子どものニーズ','有料と無料のニーズ'],a:0,e:'「副業 おすすめ」の顕在ニーズは情報収集、潜在ニーズは収入不安の解消かもしれません。潜在まで答える記事が記憶に残ります。'},
+{q:'キーワードで実際に検索して上位10記事を分析する目的は?',o:['検索エンジンが評価する回答の共通要素と、欠けている要素を把握する','文章を丸写しするため','上位記事に嫌がらせをするため','分析は不要'],a:0,e:'共通要素は「読者が求める必須回答」、欠落要素は「差別化の余地」です。'},
+{q:'特徴・利点・ベネフィットの正しい対応は?',o:['特徴=事実、利点=機能的な良さ、ベネフィット=読者の生活の変化','特徴=感想、利点=価格、ベネフィット=スペック','3つとも同じ意味','特徴=未来、利点=過去、ベネフィット=現在'],a:0,e:'「センサーが大きい(特徴)→暗所に強い(利点)→寝顔をフラッシュなしで残せる(ベネフィット)」の3段変換です。'},
+{q:'「AF性能が高く瞳認識に対応」をベネフィットに変換すると?',o:['走り回る子どもの一瞬の表情を逃さず撮れる','像面位相差AFを搭載している','AFポイントが759点ある','最新のプロセッサを積んでいる'],a:0,e:'スペックの列挙は特徴のまま。読者の生活の場面(運動会・子どもの表情)に変換します。'},
+{q:'特徴をベネフィットに変換する「呪文」は?',o:['「だから何?(So What?)」を繰り返す','「なぜなら」を繰り返す','「ちなみに」を繰り返す','「一方で」を繰り返す'],a:0,e:'特徴に「だから何?」を2回ほど問いかけると、読者にとっての意味に到達します。'},
+{q:'同じ「軽いカメラ」でもペルソナによってベネフィットが変わる例として正しいのは?',o:['子育て世代には「荷物が多くても持ち出せる」、旅行者には「機内持ち込みが楽」','軽さはベネフィットにならない','全員に同じ表現でよい','重い方が良い人はいない'],a:0,e:'ベネフィットは「その読者の生活」の中でしか定義できません。ペルソナ設定が先にある理由です。'},
+{q:'読了率を作る構成の考え方は?',o:['各見出しの終わりに生まれる読者の疑問へ、次の見出しで答える連鎖を設計する','とにかく見出しを増やす','重要情報を最後に隠す','全見出しを疑問形にする'],a:0,e:'「特化ブログ推奨→(何のジャンル?)→ジャンル選定→(ネタ切れは?)→対策」のような疑問の連鎖が読者を運びます。'},
+{q:'ストーリーテリングの黄金型は?',o:['Before(ダメな過去)→転機→After(変化後)','起→承→転→結のみ','クライマックスから始めて終わる','時系列を完全にランダムにする'],a:0,e:'ビフォーアフターと転機の物語は、同じ悩みを持つ読者に「自分もできるかも」と思わせます。'},
+{q:'失敗談が信頼を作る理由は?',o:['同じ痛みを知る書き手の言葉として、読者との距離が縮まるから','失敗は面白いから','成功談は違法だから','失敗談は検索順位が上がるから'],a:0,e:'成功だけを語る書き手より、失敗と回復の過程を見せる書き手のほうが共感と信頼を得ます。'},
+{q:'ストーリーを記事に入れる現実的な方法は?',o:['リード文や具体例に2〜3行の体験を埋め込むだけでも効果がある','記事全体を必ず物語にする','ストーリーは小説家だけのもの','嘘の物語を作る'],a:0,e:'全編物語である必要はありません。短い実体験の挿入が記事の体温を変えます。'},
+{q:'CTA(Call To Action)とは?',o:['読者に取ってほしい行動の提示(登録・購入・フォロー等)','記事のタイトル','目次のこと','画像の代替テキスト'],a:0,e:'記事のゴールとなる行動喚起です。'},
+{q:'1記事あたりのCTAの原則は?',o:['1記事1CTA。ゴールを一つに絞る','多いほど成約が増える','CTAは置かない','10個以上置く'],a:0,e:'選択肢が複数あると読者は選択を回避します。ゴールを一つに絞り、構成全体をそこへ向けます。'},
+{q:'CTAボタンの文言として最も適切なのは?',o:['「無料で構成テンプレートを受け取る」','「こちら」','「クリック」','「ボタン」'],a:0,e:'行動と得られるものが具体的にわかる動詞表現が、クリック率を高めます。'},
+{q:'CTAの直前に置くと効果的な内容は?',o:['行動した場合としない場合の未来の対比','無関係な雑談','別記事への誘導10連発','注意書きの羅列'],a:0,e:'変化のイメージ(対比)が行動の動機を作ります。ハードルを下げる情報(無料・30秒で完了等)も有効です。'},
+{q:'「CTAは売り込みだから減らすべき」という考えへの正しい理解は?',o:['問題と解決策を理解した読者にとって、適切なCTAはむしろ親切な案内である','正しい。CTAはゼロにすべき','売り込みは多いほど良い','CTAは違法である'],a:0,e:'必要な人に次の一歩を示すのは案内です。不誠実なのは誇大な訴求であって、CTAそのものではありません。'},
+{q:'推敲の3パス方式の正しい順序は?',o:['構成パス→文パス→読者パス','文パス→構成パス→読者パス','読者パス→文パス→構成パス','順序は関係ない'],a:0,e:'大きな構造から先に直します。文を磨いた後に段落ごと削除しては手戻りになります。'},
+{q:'推敲の前に「時間を置く」べき理由は?',o:['直後の脳は内容を記憶しており、誤りを自動補完して見逃すから','時間を置くと文章が熟成するから','ツールの仕様上必要だから','締切を延ばすため'],a:0,e:'最低一晩置くと「他人の文章」として読め、誤字や論理の飛躍に気づけます。'},
+{q:'「削る推敲」を最優先すべき理由は?',o:['加筆は文章を良くも悪くもするが、削除はほぼ常に文章を良くするから','文字数に上限があるから','削除は簡単だから','加筆は禁止されているから'],a:0,e:'冗長の削除は密度と読みやすさを同時に上げます。迷ったら削る、が原則です。'},
+{q:'推敲時に表示媒体(エディタ→スマホ)を変える目的は?',o:['見た目が変わると脳の慣れがリセットされ、別の粗に気づけるから','スマホの方が画面が綺麗だから','エディタは信用できないから','特に意味はない'],a:0,e:'行の折り返しや文字の塊の圧迫感など、実際の読者環境でしか見えない問題があります。'},
+{q:'YMYLとは?',o:['お金や健康など人生に重大な影響を与える領域(Your Money or Your Life)','若者向けコンテンツの略称','動画SEOの手法','SNSアルゴリズムの名称'],a:0,e:'YMYL領域は正確性・専門性・信頼性が特に厳しく評価されます。'},
+{q:'データを引用する際の作法は?',o:['出典(発行元・年)を明記する','出典は隠す','数字を切りの良い値に改変する','他人のグラフを無断転載する'],a:0,e:'「総務省の家計調査(2024年)によると」のように、読者が原典を辿れる形で示します。'},
+{q:'一次情報とは?',o:['公式サイト・省庁・論文など情報の発生源','まとめサイトの記事','SNSの噂','友人の感想'],a:0,e:'「まとめのまとめ」は伝言ゲームで誤りが混入します。一次情報に当たるのがプロの作法です。'},
+{q:'事実と意見の書き分けとして正しいのは?',o:['「〜というデータがある」(事実)と「私は〜と考える」(意見)を区別して書く','すべて事実として書く','すべて意見として書く','区別は不要'],a:0,e:'事実と意見の混同は、誤情報の発信や信頼の毀損につながります。'},
+{q:'引用の正しい方法は?',o:['引用部分を明示し、出典を示す','自分の文章のように混ぜ込む','文末を変えれば無断でよい','画像なら無断でよい'],a:0,e:'引用は「主従関係(自分の文章が主)」「明瞭な区別」「出典明記」が要件です。無断転載は著作権侵害です。'},
+{q:'確認できなかった情報の扱いは?',o:['書かないか、未確認であることを明示する','たぶん正しいので断定して書く','小さい文字で書く','出典を捏造する'],a:0,e:'一度の誤情報が積み上げた信頼を壊します。「確からしさ」の管理はプロの生命線です。'},
+{q:'リライトとは?',o:['公開済み記事をデータに基づいて改善すること','記事の削除','新記事の執筆','コピペのこと'],a:0,e:'公開後の検索順位・読了率などを見て記事を磨き直す工程です。記事を資産に変えます。'},
+{q:'リライトの費用対効果が最も高い記事は?',o:['検索順位11〜30位の記事','圏外の記事','すでに1位の記事','公開したばかりの記事'],a:0,e:'あと一歩で1ページ目に入る記事は、少しの改善で流入が大きく変わります。'},
+{q:'「順位は高いがクリックされない記事」の改善対象は?',o:['タイトルとディスクリプション','本文の文字数','画像の枚数','公開日時'],a:0,e:'表示されているのに選ばれていない=検索結果画面での見え方(タイトル等)の問題です。'},
+{q:'「流入はあるがCTAに繋がらない記事」の改善対象は?',o:['記事内の導線とCTA、訴求内容','タイトルだけ','文字数を2倍にする','記事の削除'],a:0,e:'読まれているのに行動されない場合、読者の温度感とオファーのミスマッチや導線切れを疑います。'},
+{q:'リライトで検索意図のズレを確認する方法は?',o:['そのキーワードで再検索し、上位記事の顔ぶれの変化を見る','勘で判断する','文字数を数える','過去の自分を信じる'],a:0,e:'上位陣の変化は検索意図の解釈が変わったサイン。「他の人はこちらも質問」も補助線になります。'},
+{q:'網羅性の罠とは?',o:['すべての情報を詰め込み、ペルソナに不要な情報で読者を疲れさせること','情報が足りないこと','画像が多すぎること','タイトルが長いこと'],a:0,e:'辞書のような記事は誰の疑問にも最短で答えられません。捨てる勇気が回答精度を上げます。'},
+{q:'「読者の感情の設計」として上級者が意識することは?',o:['どの位置で読者が飽き・疑い・期待を感じるかを想定して構成する','感情は無視して事実だけ書く','常に感動させる','恐怖だけで煽る'],a:0,e:'感情の起伏(共感→納得→期待)の設計が、読了と行動を生みます。'},
+{q:'見込み読者の「疑念」への対処として適切なのは?',o:['「本当に?」「自分にもできる?」という疑念を予測し、根拠と事例で先回りして答える','疑念は無視する','疑う読者は切り捨てる','断定を強めて押し切る'],a:0,e:'疑念の放置は離脱を生みます。データ・体験談・第三者の声が疑念への回答になります。'},
+{q:'煽り(不安を過剰に刺激する表現)の問題点は?',o:['短期のクリックは取れても、信頼を失い長期の関係を壊す','効果がないから','文字数が増えるから','法律ですべて禁止だから'],a:0,e:'不安の指摘は問題提起として有効ですが、過剰な煽りは読後の不信感を残します。'},
+{q:'「この商品を買わないと人生損します」という表現の問題は?',o:['根拠のない断定と過剰な煽りで、信頼性を損なう','控えめすぎる','主語がない','漢字が多い'],a:0,e:'誇大表現は読者の信頼を失うだけでなく、景品表示法上のリスクもあります。'},
+{q:'記事の信頼性を高める「著者情報」の役割は?',o:['誰がどんな経験・立場で書いたかを示し、情報の確からしさの判断材料になる','飾りである','文字数稼ぎ','検索エンジンには無関係'],a:0,e:'特にYMYL領域では「誰が書いたか」が重要な評価要素です。'},
+{q:'アクセスデータで「離脱ポイント」を見つけたときの正しい解釈は?',o:['その直前に冗長・期待外れ・導線切れなどの問題がある','読者の集中力の問題であり記事は悪くない','データが間違っている','記事を削除すべき'],a:0,e:'離脱点の手前に原因があります。データは記事の問題箇所を教えてくれる教師です。'},
+{q:'「まとめ記事のまとめ」を書き続けることの問題は?',o:['伝言ゲームで誤りが増幅し、独自価値もないため評価されない','速く書けるので問題ない','文字数が減る','画像が使えない'],a:0,e:'一次情報と一次体験こそが、他の記事にない価値の源泉です。'},
+{q:'具体例として「自分の体験」が強い理由は?',o:['他の誰にも書けない独自情報であり、細部のリアリティが説得力を生むから','体験は誇張してよいから','検索エンジンが体験を検出するから','短く書けるから'],a:0,e:'一般論の例は他記事と被ります。実体験の細部(数字・失敗・感情)は複製不能な価値です。'},
+{q:'推敲で音読が特に検出しやすい問題は?',o:['リズムの乱れ・不自然な言い回し・文の詰まり','画像のサイズ','リンク切れ','段落の色'],a:0,e:'耳は目より流暢さの破綻に敏感です。詰まった場所が修正候補です。'},
+{q:'「読者パス」の推敲で行うことは?',o:['ペルソナになりきり、初見のつもりでスマホ実機で通読する','文法だけ確認する','文字数を数える','書いた自分の意図を思い出しながら読む'],a:0,e:'自分の意図を忘れ、読者の目線で読むのが読者パス。実機確認までがセットです。'},
+{q:'情報の鮮度について正しい態度は?',o:['制度・料金・仕様は変わる前提で、確認日を意識し定期的に見直す','一度書いた情報は永久に正しい','古い情報ほど価値がある','鮮度は動画だけの概念'],a:0,e:'古い料金や終了したキャンペーンの放置は、読者の実害と信頼喪失につながります。'},
+{q:'「行動を促す文章」と「操る文章」の違いは?',o:['前者は読者の利益に基づく提案、後者は書き手の利益のための誘導','違いはない','後者の方が優れている','前者は収益化できない'],a:0,e:'読者の利益と書き手の利益が一致する提案だけが、長期の信頼と収益を両立させます。'},
+{q:'検索1位の記事を分析するとき最も注目すべき点は?',o:['どんな疑問にどんな順序で答えているか(構成と回答内容)','文字のフォント','広告の数','公開の曜日'],a:0,e:'順位は「回答の質」への評価です。構成=疑問への回答順序を読み解きます。'},
+{q:'記事公開後に「書く」と並行して行うべき活動は?',o:['データ確認とリライト(既存記事を磨いて資産化する)','公開したら二度と見ない','記事の即削除','コメント欄の閉鎖'],a:0,e:'新記事の量産より、既存記事の改善のほうが成果が出る局面は多くあります。「書く」と「直す」は車の両輪です。'},
+{q:'上級レベルの技術を貫く一つの原則は?',o:['読者の疑問・感情・疑念に先回りして応え、信頼に基づいて行動を促す','とにかく長く書く','テクニックで検索エンジンを騙す','感情を排除して事実のみ書く'],a:0,e:'検索意図・ベネフィット・CTA・推敲・信頼性——すべて「読者への回答精度と誠実さ」に収束します。'}
+],
+expert: [
+{q:'新PASONAの法則の正しい流れは?',o:['問題→共感→解決策→提案→絞り込み→行動','行動→問題→共感→解決策→提案→絞り込み','提案→問題→行動→共感','価格→機能→保証→行動'],a:0,e:'Problem, Affinity, Solution, Offer, Narrowing down, Actionの順です。'},
+{q:'新PASONAの「A(Affinity)」の役割は?',o:['共感によって「この書き手は自分をわかっている」という信頼を作る','商品を絞り込む','価格を提示する','行動を促す'],a:0,e:'問題提起の直後に共感を挟むことで、売り込みではなく理解者の提案として読まれます。'},
+{q:'PASONAの「N(Narrowing down)」とは?',o:['期間・数量などの限定で行動のタイミングを今に絞ること','読者の人数を減らすこと','文字数を削ること','商品の機能を削ること'],a:0,e:'「先着50名」「今月末まで」など。ただし虚偽の限定は有利誤認として違法です。'},
+{q:'QUESTフォーミュラの「Q(Qualify)」とは?',o:['冒頭で対象読者を宣言して絞り込むこと','品質を保証すること','質問を投げかけること','クイズを出すこと'],a:0,e:'「この記事は〜で悩む人のためのものです」と宣言し、当てはまる読者の当事者意識を高めます。'},
+{q:'QUESTの「E(Educate)」で行うことは?',o:['解決策の仕組み・根拠を教え、納得を作る','学歴を示す','教育論を語る','宿題を出す'],a:0,e:'なぜその解決策が効くのかを理解した読者だけが、確信を持って行動に進みます。'},
+{q:'セールスの「型」を使う際の正しい姿勢は?',o:['各段階の読者の感情を想像しながら、自然な流れとして使う','順番を暗記して機械的に当てはめる','型は使うほど胡散臭いので禁止','すべての型を1記事に全部入れる'],a:0,e:'型は読者の感情の自然な変化をなぞったもの。感情の追跡が本体で、型は補助線です。'},
+{q:'SEO記事とSNS投稿の読者の根本的な違いは?',o:['SEOは答えを探す能動的読者、SNSは流し見の受動的読者','SNSの読者は文字が読めない','SEOの読者は暇である','違いはない'],a:0,e:'能動/受動の違いが、構成(網羅性 vs 1行目の引き)の違いを生みます。'},
+{q:'SNS投稿で最も重要な要素は?',o:['1行目(スクロールを止める引き)','ハッシュタグの数','投稿の長さ','絵文字の量'],a:0,e:'受動的な読者は1行目で読むか流すかを決めます。1行目は投稿の「タイトル」です。'},
+{q:'Threadsで特に伸びやすい投稿の特徴は?',o:['返信(リプライ)したくなる共感と余白がある投稿','完璧に論証された長文','リンクだけの投稿','宣伝のみの投稿'],a:0,e:'Threadsは会話が生まれる投稿をアルゴリズムが優遇する傾向があります。「語りたくなる隙」が鍵です。'},
+{q:'メルマガ・LINE配信の文体の基本は?',o:['「一人」に語りかける文体','不特定多数への告知文','論文調','箇条書きのみ'],a:0,e:'すでに関係のある読者への私信の形が基本。「皆さん」より「あなた」が届きます。'},
+{q:'メルマガの第一関門となる要素は?',o:['件名(開封率を決める)','署名','配信時刻の秒数','フォント'],a:0,e:'開封されなければ本文は存在しないのと同じ。件名がメルマガのタイトルです。'},
+{q:'LP(ランディングページ)の構成の特徴は?',o:['縦一本の導線で、読者の疑念を順番に潰しながらCTAへ運ぶ','リンクを大量に張り巡らせる','目次から自由に飛ばせる','結論を最後まで隠す'],a:0,e:'LPは選択肢を排し、「本当に?」「自分にも?」「高くない?」という疑念を順に解消する一本道です。'},
+{q:'ワンソース・マルチユースとは?',o:['1つの素材(記事)を複数の媒体向けに書き分けて展開すること','1つの記事を複数サイトにコピペすること','1人で複数アカウントを持つこと','1つの商品を複数回売ること'],a:0,e:'記事の要点をSNSに、体験談をメルマガに、と展開する設計で生産性が数倍になります。コピペ転載とは別物です。'},
+{q:'景品表示法の「優良誤認」とは?',o:['商品・サービスを実際より著しく良く見せる表示','景品が豪華すぎること','価格が高すぎること','表示が小さすぎること'],a:0,e:'根拠なき「必ず稼げる」「業界No.1」などが該当します。'},
+{q:'景品表示法の「有利誤認」の例は?',o:['常時その価格なのに「今だけ半額」と表示する','実際に期間限定のセールを告知する','定価を表示する','送料を明記する'],a:0,e:'取引条件を実際より有利に見せる表示です。虚偽の限定・虚偽の値引きが典型です。'},
+{q:'2023年10月開始のステマ規制で必要になったことは?',o:['広告・アフィリエイトであることの明示(PR表記等)','SNSの実名登録','広告の全面禁止','文字数の制限'],a:0,e:'広告であることを隠した宣伝は景表法違反となりました。アフィリエイトリンクを含む発信にはPR明示が必要です。'},
+{q:'薬機法の観点で問題となる表現は?',o:['「このサプリでシミが消える」(未承認の効能効果の標榜)','「私はこの味が好きです」','「成分表示はこちら」','「医師に相談してください」'],a:0,e:'健康食品・化粧品に医薬品的な効能を書くことは違法。体験談形式でも規制対象です。'},
+{q:'「個人の感想です」と書けば誇大な効能表現も許される?',o:['許されない。体験談形式でも規制の対象になる','許される','小さく書けば許される','夜間なら許される'],a:0,e:'打ち消し表示や体験談の形をとっても、全体として誤認させる表示は規制対象です。'},
+{q:'法規を守ることの本質的な意味は?',o:['読者との長期の信頼を作る誠実さの担保','単なる面倒な制約','売上を下げるための規制','ライバルを蹴落とす道具'],a:0,e:'誠実な表示は短期の成約率を下げても、長期の信頼と収益を作ります。'},
+{q:'ブランドボイスとは?',o:['その人が書いたとわかる一貫した文体・語彙・スタンス','ブランド品の紹介文','声の大きさ','ロゴのデザイン'],a:0,e:'情報の正しさだけなら誰でも(AIでも)書けます。「声」が差別化の核になります。'},
+{q:'ボイスを構成する要素として適切なのは?',o:['一人称・読者の呼び方・文末の癖・固有の語彙・スタンス','フォントと行間','サーバーの種類','投稿時刻'],a:0,e:'言葉の選択の一貫性が「その人らしさ」を作ります。'},
+{q:'「全員に好かれようとしない」ことがボイスに必要な理由は?',o:['スタンス(何を推し何を推さないか)の明確さが、深い共感と記憶を生むから','嫌われるほど儲かるから','敵を作ると楽しいから','読者を減らすため'],a:0,e:'八方美人の文章は無個性になります。立場の明確さが「この人から聞きたい」を作ります。'},
+{q:'トンマナ(トーン&マナー)の文書化が有効な場面は?',o:['複数媒体・複数人での運用や、AIへの指示書として','日記を書くとき','トンマナは文書化できない','炎上したときだけ'],a:0,e:'「使う言葉・使わない言葉・文末パターン」のルール化は、品質の一貫性と生産の分業を可能にします。'},
+{q:'自分のボイスを「発見」する方法は?',o:['反応が良かった過去の文章を並べ、共通するリズムと語彙を抽出する','人気ライターを完全に模倣する','占いで決める','毎回文体を変える'],a:0,e:'ボイスはゼロから作るより、既に反応を得た自分の文章から抽出する方が確実です。'},
+{q:'CTR(クリック率)が低いときに疑うべき要素は?',o:['タイトルとサムネイル(検索結果・TL上での見え方)','本文の結論','まとめの長さ','著者の年齢'],a:0,e:'表示されているのに選ばれない=画面上の第一印象の問題です。'},
+{q:'読了率・スクロール率のデータからわかることは?',o:['読者がどこで離脱したか=その直前に問題があるか','読者の年収','読者の本音','記事の検索順位'],a:0,e:'離脱点の直前に冗長・期待外れ・導線切れなどの問題が潜んでいます。'},
+{q:'SNSで「いいね」より重視すべき指標とされるのは?',o:['保存数・返信数(より深いエンゲージメント)','表示された時刻','フォロワーの星座','投稿の文字色'],a:0,e:'保存や返信はコンテンツ価値・会話価値の証拠であり、アルゴリズム評価にも繋がる傾向があります。'},
+{q:'A/Bテスト的な検証で「一度に変えるのは1要素」の理由は?',o:['複数同時に変えると、どの変更が効いたか特定できないから','2要素変えると罰金だから','1要素の方が楽だから','ツールが対応していないから'],a:0,e:'変数を1つに絞ることで、因果関係の特定が可能になります。'},
+{q:'「仮説→検証」サイクルの正しい回し方は?',o:['仮説を立てて一定期間計測し、結果から次の仮説を立てる','思いつきで毎日全部変える','データは見ずに直感を信じる','他人の成功例をそのまま結論にする'],a:0,e:'予想と結果のズレの記録が、外さない感覚(編集眼)を育てます。'},
+{q:'データが示す「事実」の正しい受け取り方は?',o:['「この記事のこの部分が読者に合わなかった」という個別の事実として扱う','書き手の人間性への評価として受け取る','都合の悪いデータは見ない','データはすべて誤差'],a:0,e:'記事への反応と自分の価値を切り離すことが、データを改善に使える条件です。'},
+{q:'編集者視点とは?',o:['読者の代理人として自分の原稿を疑う視点','誤字だけを探す視点','書き手を褒める視点','出版社に勤める人だけの技能'],a:0,e:'企画・構成・事実・表現・体裁を、読者の利益の立場からチェックします。'},
+{q:'編集チェックの「企画」の観点とは?',o:['そもそも誰の何を解決するのか、既存記事との差は何か','誤字脱字の有無','行間の広さ','公開ボタンの位置'],a:0,e:'企画がずれていれば、どれだけ文を磨いても価値は出ません。最上流のチェックです。'},
+{q:'ファクトチェックで確認すべき対象は?',o:['数字・固有名詞・年号・リンク先','形容詞の数','ひらがなの比率','段落の数'],a:0,e:'事実系の要素は一次情報と照合します。リンク切れの確認も含みます。'},
+{q:'表記統一(スタイルガイド)を個人でも持つべき理由は?',o:['迷いが消えて執筆速度と品質が同時に上がるから','出版社への提出義務があるから','検索順位が直接上がるから','かっこいいから'],a:0,e:'「サーバー/サーバ」「頂く/いただく」等を毎回迷うコストは膨大です。自分ルール表が解決します。'},
+{q:'「書き手モード」と「編集者モード」の扱い方は?',o:['同時に起動できないため、書く時間と直す時間を分離する','常に同時に行うのが上級者','編集者モードだけでよい','書き手モードだけでよい'],a:0,e:'書きながら直すと筆が止まり、直しながら書くと甘くなります。時間の分離が実務解です。'},
+{q:'トピッククラスターとは?',o:['ピラー記事と関連記事群を内部リンクで結び、テーマ単位の専門性を示す構造','記事をランダムにリンクすること','1記事に全情報を詰めること','外部リンクを買うこと'],a:0,e:'「ブログの始め方(ピラー)」と「サーバー選び・キーワード選定(クラスター)」の連結構造です。'},
+{q:'SNSプロフィールの基本形は?',o:['誰の・何を・どう解決するかを一行で示し、実績は数字で','好きな言葉だけ並べる','空欄にして謎めかせる','経歴を年表ですべて書く'],a:0,e:'プロフィールは投稿から来た人を固定投稿やリンクへ運ぶ中継地点。価値提案の明確さが命です。'},
+{q:'SNS投稿の役割分担(例:7:2:1)の考え方は?',o:['認知を広げる投稿・信頼を深める投稿・行動を促す投稿の比率を設計する','宣伝10割が最も効率的','毎回同じ種類の投稿をする','比率は考えず気分で投稿'],a:0,e:'売り込みばかりのアカウントはフォローされません。価値提供と宣伝のバランス設計が必要です。'},
+{q:'「投稿→プロフィール→固定投稿・リンク」という導線設計の意味は?',o:['各パーツを、次のパーツへ読者を運ぶ部品として書く','投稿だけ良ければよい','導線は運任せ','プロフィールは不要'],a:0,e:'単発の投稿ではなく、どの入口からでも価値提案に辿り着く構造が成果を作ります。'},
+{q:'AIに生成させた文章の事実情報の扱いは?',o:['ハルシネーション(もっともらしい誤り)が混入する前提で必ず検証する','AIは常に正しいので検証不要','事実だけAIに任せる','数字だけは信じてよい'],a:0,e:'AIの出力は流暢さと正しさが独立です。事実の最終責任は発信者にあります。'},
+{q:'AI時代に人間のライターにしか書けないものは?',o:['一次体験・スタンスと責任・読者との関係性','一般的な情報の要約','定型文','誤字'],a:0,e:'実際に使った・失敗した記録、意思決定と責任、継続的な対話の文脈はAIには生成できません。'},
+{q:'AIとの分業でAIが得意な領域は?',o:['構成案の壁打ち・表記チェック・要約・多媒体展開の下書き','一次体験の創出','最終的な事実の保証','発信の責任を取ること'],a:0,e:'AIは思考の壁打ちと作業の高速化に優れます。企画意図・検証・声の調整は人間が担います。'},
+{q:'「AIへの指示(プロンプト)の質」を決めるものは?',o:['ライティング原則(構成・読者・目的)の理解度','タイピング速度','課金額','運'],a:0,e:'ペルソナ・構成・トンマナを言語化できる人ほど、AIから良い出力を引き出せます。学んだ者ほどAIを使いこなせます。'},
+{q:'クライアントワークで納品前に最低限行うべきことは?',o:['レギュレーション(表記・トンマナ・禁止事項)との照合と事実確認','納品後に確認する','確認はクライアントの仕事','文字数だけ確認'],a:0,e:'指定ルールの遵守と事実の正確さは、プロの納品物の最低条件です。'},
+{q:'記事広告・タイアップで最も重要な誠実さは?',o:['広告であることの明示と、事実に基づく表現','広告と気づかれない工夫','欠点の完全な隠蔽','競合の中傷'],a:0,e:'ステマ規制の遵守はもちろん、メリットとデメリットの公平な提示が長期の信頼を作ります。'},
+{q:'「批判的なコメント」へのプロの対処は?',o:['使える指摘とノイズに仕分け、前者だけ改善に使う','すべて無視する','すべて反論する','発信をやめる'],a:0,e:'フィードバックの仕分けができるのは、文章と自分の価値を分離できている証拠です。'},
+{q:'商品レビュー記事でデメリットも書くべき理由は?',o:['公平な情報は信頼を生み、納得した読者の行動は成約後の満足度も高いから','文字数が稼げるから','デメリットは書かなくてよい','メーカーへの嫌がらせ'],a:0,e:'メリットのみの記事は疑われます。「誰には向かないか」の明示はむしろ成約の質を上げます。'},
+{q:'比較表現「業界最安値」を使う条件は?',o:['客観的な根拠(調査データ等)があること','言った者勝ち','小さく書けば無条件','3回までなら無条件'],a:0,e:'根拠のない最上級表現は優良誤認・有利誤認のリスクがあります。'},
+{q:'専業で書き続けるための心理的な鍵は?',o:['作品の評価と自分の存在価値を分離し、定めた品質基準で出荷する','毎回全身全霊で無限に推敲する','評価をすべて自分への審判と受け取る','反応が出るまで公開しない'],a:0,e:'一本一本を「自分の証明」にすると量産できません。仕事として誠実に、しかし気楽に出せるのがプロです。'},
+{q:'エキスパートの学び全体を貫く原則は?',o:['読者への誠実さを、技術・法規・データ・心理のすべての面で実装する','テクニックで読者を出し抜く','量より運','才能がすべて'],a:0,e:'型も法規もデータもボイスも、突き詰めれば「読者との長期の信頼」を作るための実装です。'}
+]
+};
+
+
+/* ===================== 免許皆伝 — 最後のメッセージ ===================== */
+const FINAL_MESSAGE = {t:'書き続ける人に大切なこと', h:`
+<p>まず、ここまで来たことを誇ってください。四つの段位、二百の問い。知識を学ぶだけなら誰にでもできますが、基準に届かず、読み直し、もう一度挑む——その往復を最後までやり抜く人は、ほんの一握りです。あなたはもう、その一握りの側にいます。</p>
+<p>そのうえで、最後に伝えたいことがあります。ここから先の道に、昇格テストはありません。合格ラインも、正答も、誰も用意してくれません。書き続ける人の前に広がっているのは、採点されない日々です。そしてこの「採点されない」ことこそが、多くの書き手を静かに止めます。</p>
+<div class="column-quote">それでも書き続ける人が頼りにできるのは、才能ではなく、機嫌でもなく、「今日も書いた」という事実だけだ。</div>
+<p>だから、これだけは覚えておいてください。大切なのは、うまく書くことではありません。<b>書くことを、特別な行為にしないこと</b>です。歯を磨くように、今日のぶんを書く。気分が乗った日も、乗らない日も、同じ顔で机に向かう。傑作を書こうとした日より、淡々と書いた日の積み重ねのほうが、一年後のあなたを遠くへ運んでいます。</p>
+<p>反応のことも。拍手の日もあれば、しんとした日も、心ない言葉が飛んでくる日もあるでしょう。そのすべてを「風」だと思ってください。追い風は素直に受け、向かい風からは学べるものだけ拾い、あとは通り過ぎるのを待つ。風向きであなたの価値は一ミリも変わりません。</p>
+<div class="column-quote">あなたの文章は、あなたがまだ会ったことのない誰かの、いちばん暗い夜に届くかもしれない。</div>
+<p>そして、これがいちばん大切なことです。あなたの言葉を待つ読者は、視界の外にいます。いいねも返信も残さず、画面の向こうで救われて、黙ってページを閉じていく人が確かにいます。数字に映らないその一人のために書けるかどうかが、長く書き続ける人と途中でやめる人を分ける、最後の一線です。</p>
+<p>免許皆伝とは、教わる段階の終わりであって、道の終わりではありません。迷う日は初級の教科書に戻ってください。基本に戻ることは後退ではなく、より高い場所から同じ景色を見ることです。あなたはもう書ける人です。あとは、書き続ける人であってください。いってらっしゃい。良い執筆の日々を。</p>
+<div class="final-sign">文道。師範一同</div>
+`};
+
+/* ===================== 状態管理と永続化 ===================== */
+let state = {
+  passed: {},            // {beginner:true,...}
+  bestScore: {},         // {beginner:48,...}
+  attempts: {},          // {beginner:2,...}
+  totalAnswered: 0,
+  totalCorrect: 0,
+  wrongNotes: []         // [{lv,qi,ts}]
+};
+let memoryOnly = false;
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem('bundo-state');
+    if(raw){ state = Object.assign(state, JSON.parse(raw)); }
+  }catch(e){ /* 初回 or storage未対応 */ }
+}
+async function saveState(){
+  try{ localStorage.setItem('bundo-state', JSON.stringify(state)); }
+  catch(e){
+    if(!memoryOnly){ memoryOnly = true; toast('※この環境では進捗を一時保存のみ行います'); }
+  }
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+/* ===================== ルーティング ===================== */
+const main = document.getElementById('main');
+let route = {page:'home'};
+
+function go(page, opts={}){
+  route = Object.assign({page}, opts);
+  window.scrollTo({top:0});
+  render();
+}
+function isUnlocked(i){
+  if(i===0) return true;
+  return !!state.passed[LEVELS[i-1].id];
+}
+function render(){
+  ['home','review','about'].forEach(p=>{
+    const b=document.getElementById('nav-'+p);
+    if(b) b.classList.toggle('active', route.page===p || (p==='home'&&route.page==='level'));
+  });
+  if(route.page==='home') renderHome();
+  else if(route.page==='level') renderLevel(route.lv, route.tab||'text');
+  else if(route.page==='test') renderTestIntro(route.lv);
+  else if(route.page==='final') renderFinal();
+  else if(route.page==='review') renderReview();
+  else if(route.page==='about') renderAbout();
+}
+
+/* ===================== ホーム ===================== */
+function renderHome(){
+  const passedCount = LEVELS.filter(l=>state.passed[l.id]).length;
+  const acc = state.totalAnswered ? Math.round(state.totalCorrect/state.totalAnswered*100) : 0;
+  let cards = LEVELS.map((lv,i)=>{
+    const unlocked = isUnlocked(i);
+    const passed = !!state.passed[lv.id];
+    const best = state.bestScore[lv.id];
+    const tries = state.attempts[lv.id]||0;
+    return `<div class="level-card ${unlocked?'clickable':'locked'}" ${unlocked?`onclick="go('level',{lv:'${lv.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')go('level',{lv:'${lv.id}'})"`:''}>
+      ${passed?'<div class="hanko">合格</div>':''}
+      <div class="level-kanji">${lv.kanji}</div>
+      <div class="level-body">
+        <h3>${lv.name}</h3>
+        <div class="desc">${lv.desc}</div>
+        <div class="level-meta">
+          <span>段位 <b>${lv.rank}</b></span>
+          <span>教科書 <b>${TEXTBOOK[lv.id].length}講</b></span>
+          <span>昇格テスト <b>${QUESTIONS[lv.id].length}問</b></span>
+          <span>合格ライン <b>${needFor(lv.id)}問</b></span>
+          ${best!=null?`<span>自己最高 <b>${best}/${QUESTIONS[lv.id].length}</b></span>`:''}
+          ${tries?`<span>受験 <b>${tries}回</b></span>`:''}
+        </div>
+        ${!unlocked?`<div class="lock-note">施錠中 — ${LEVELS[i-1].kanji}の昇格テストに合格すると開放されます</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+  const allPassed = LEVELS.every(l=>state.passed[l.id]);
+  const finalCard = `<div class="final-card ${allPassed?'clickable':'locked'}" ${allPassed?`onclick="go('final')" role="button" tabindex="0" onkeydown="if(event.key==='Enter')go('final')"`:''}>
+      ${allPassed?'<div class="hanko" style="border-color:var(--gold);color:var(--gold)">皆伝</div>':''}
+      <div class="level-kanji">免許皆伝</div>
+      <div class="level-body">
+        <h3>最後のメッセージ</h3>
+        <div class="desc">${allPassed?'「書き続ける人に大切なこと」— 全段位を制覇したあなたへ。':'全段位の昇格テストに合格すると、最後のメッセージが開封されます。'}</div>
+        ${!allPassed?'<div class="lock-note">施錠中 — 皆伝の昇格テスト合格で開放</div>':''}
+      </div>
+    </div>`;
+  main.innerHTML = `
+    <section class="hero">
+      <div class="eyebrow">KAKU MICHI</div>
+      <h1>書く力は、段位で上がる。</h1>
+      <p>教科書で学び、マインドセットを整え、昇格テストを突破して次の段位へ。合格ラインは初級42問から皆伝48問まで、段位とともに上がります。全${LEVELS.length}段、計${LEVELS.reduce((s,l)=>s+QUESTIONS[l.id].length,0)}問の道場です。</p>
+      <div class="stats-row">
+        <div class="stat"><b>${passedCount} / ${LEVELS.length}</b><span>合格した段位</span></div>
+        <div class="stat"><b>${state.totalAnswered}</b><span>累計解答数</span></div>
+        <div class="stat"><b>${acc}%</b><span>累計正答率</span></div>
+        <div class="stat"><b>${state.wrongNotes.length}</b><span>復習ノート</span></div>
+      </div>
+    </section>
+    <div class="path">${cards}${finalCard}</div>`;
+}
+
+/* ===================== レベル画面 ===================== */
+function renderLevel(lvId, tab){
+  const lv = LEVELS.find(l=>l.id===lvId);
+  const passed = !!state.passed[lvId];
+  const tabs = [
+    {id:'text', label:'教科書'},
+    {id:'column', label:'マインドセット'},
+    {id:'test', label:'昇格テスト'}
+  ];
+  let body='';
+  if(tab==='text'){
+    body = TEXTBOOK[lvId].map(s=>`<div class="tb-section"><div class="tb-num">${s.n}</div><h2>${s.t}</h2>${s.h}</div>`).join('');
+    body += `<div style="text-align:center;margin:10px 0 30px"><button class="btn" onclick="go('level',{lv:'${lvId}',tab:'column'})">マインドセットを読む →</button></div>`;
+  } else if(tab==='column'){
+    const c = COLUMNS[lvId];
+    body = `<div class="column-wrap"><div class="eyebrow">書くためのマインドセット</div><h2>${c.t}</h2>${c.h}</div>
+    <div style="text-align:center;margin:26px 0 30px"><button class="btn" onclick="go('test',{lv:'${lvId}'})">昇格テストに挑む →</button></div>`;
+  } else if(tab==='test'){
+    go('test',{lv:lvId}); return;
+  }
+  main.innerHTML = `
+    <div class="crumb"><button onclick="go('home')">← 道場に戻る</button></div>
+    <div class="level-head">
+      <div class="eyebrow">${lv.rank}${passed?' ・ 合格済':''}</div>
+      <h1>${lv.name}</h1>
+      <p>${lv.desc}</p>
+    </div>
+    <div class="tabs">${tabs.map(t=>`<button class="tab ${t.id===tab?'active':''}" onclick="go('level',{lv:'${lvId}',tab:'${t.id}'})">${t.label}</button>`).join('')}</div>
+    <div class="tab-body">${body}</div>`;
+}
+
+/* ===================== 昇格テスト ===================== */
+let test = null;
+function renderTestIntro(lvId){
+  const lv = LEVELS.find(l=>l.id===lvId);
+  const total = QUESTIONS[lvId].length;
+  const need = needFor(lvId);
+  const rate = Math.round(need/total*100);
+  const best = state.bestScore[lvId];
+  const passed = !!state.passed[lvId];
+  main.innerHTML = `
+    <div class="crumb"><button onclick="go('level',{lv:'${lvId}'})">← ${lv.kanji}に戻る</button></div>
+    <div class="tab-body">
+    <div class="test-intro">
+      <div class="eyebrow">昇格テスト</div>
+      <h2>${lv.name}</h2>
+      <p>全${total}問・四択。1問ごとに正誤と解説が表示されます。</p>
+      <div class="test-rule">合格ライン:${need}問正解(正答率${rate}%)/ 許されるミスは${total-need}問まで</div>
+      <p style="font-size:13px">${passed?'すでに合格済みです。腕試しに再挑戦もできます。':best!=null?`自己最高:${best}/${total}`:'途中で不合格が確定しても、練習として最後まで解けます。'}</p>
+      <button class="btn" onclick="startTest('${lvId}')">${passed?'再挑戦する':'テストを開始する'}</button>
+    </div></div>`;
+}
+function startTest(lvId){
+  const qs = QUESTIONS[lvId].map((q,i)=>({...q, qi:i}));
+  for(let i=qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qs[i],qs[j]]=[qs[j],qs[i]]; }
+  test = {lvId, qs, idx:0, correct:0, wrong:[], answered:false};
+  renderQuestion();
+}
+function renderQuestion(){
+  const {lvId, qs, idx, correct} = test;
+  const total = qs.length;
+  const need = needFor(test.lvId);
+  const missAllowed = total-need;
+  const missed = idx - correct;
+  const left = missAllowed - missed;
+  const q = qs[idx];
+  // 選択肢シャッフル
+  const order = q.o.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
+  test.order = order;
+  const missCls = left<0?'dead':left===0?'warn':'ok';
+  const missTxt = left<0?'不合格確定(練習として続行できます)':`残りミス許容 ${left}問`;
+  main.innerHTML = `
+    <div class="crumb"><button onclick="confirmQuit('${lvId}')">× テストを中断</button></div>
+    <div class="tab-body">
+    <div class="q-head">
+      <span>第 ${idx+1} 問 / ${total}問</span>
+      <span>正解 ${correct}</span>
+      <span class="miss ${missCls}">${missTxt}</span>
+    </div>
+    <div class="progress-bar"><i style="width:${idx/total*100}%"></i></div>
+    <div class="q-card">
+      <div class="q-text">${esc(q.q)}</div>
+      <div class="opts">
+        ${order.map((oi,pos)=>`<button class="opt" id="opt-${pos}" onclick="answer(${pos})"><span class="k">${['イ','ロ','ハ','ニ'][pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div></div>`;
+}
+function answer(pos){
+  if(test.answered) return;
+  test.answered = true;
+  const q = test.qs[test.idx];
+  const chosen = test.order[pos];
+  const ok = chosen === q.a;
+  test.order.forEach((oi,p)=>{
+    const el = document.getElementById('opt-'+p);
+    el.disabled = true;
+    if(oi===q.a) el.classList.add('correct');
+    else if(p===pos && !ok) el.classList.add('wrong');
+  });
+  state.totalAnswered++;
+  if(ok){ test.correct++; state.totalCorrect++; }
+  else{
+    test.wrong.push(q);
+    if(!state.wrongNotes.some(w=>w.lv===test.lvId && w.qi===q.qi)){
+      state.wrongNotes.unshift({lv:test.lvId, qi:q.qi, ts:Date.now()});
+      if(state.wrongNotes.length>200) state.wrongNotes.pop();
+    }
+  }
+  saveState();
+  const fb = document.getElementById('fb');
+  fb.innerHTML = `<div class="feedback ${ok?'good':'bad'}"><b>${ok?'正解':'不正解 — 正答:'+esc(q.o[q.a])}</b>${esc(q.e)}</div>
+    <div class="next-row"><button class="btn" onclick="nextQ()">${test.idx+1>=test.qs.length?'結果を見る':'次の問題へ'} →</button></div>`;
+  fb.querySelector('.btn').focus();
+}
+function nextQ(){
+  test.answered=false;
+  test.idx++;
+  if(test.idx>=test.qs.length) renderResult();
+  else renderQuestion();
+}
+function confirmQuit(lvId){
+  if(confirm('テストを中断しますか?このテストの進行は保存されません(解答数と復習ノートは記録されます)。')) go('level',{lv:lvId});
+}
+function renderResult(){
+  const {lvId, qs, correct, wrong} = test;
+  const lv = LEVELS.find(l=>l.id===lvId);
+  const total = qs.length;
+  const need = needFor(lvId);
+  const pass = correct>=need;
+  const rate = Math.round(correct/total*1000)/10;
+  state.attempts[lvId] = (state.attempts[lvId]||0)+1;
+  if(state.bestScore[lvId]==null || correct>state.bestScore[lvId]) state.bestScore[lvId]=correct;
+  const firstPass = pass && !state.passed[lvId];
+  if(pass) state.passed[lvId]=true;
+  saveState();
+  const li = LEVELS.findIndex(l=>l.id===lvId);
+  const next = LEVELS[li+1];
+  main.innerHTML = `
+    <div class="tab-body">
+    <div class="result">
+      <div class="eyebrow">${lv.name} — 昇格テスト結果</div>
+      <div class="score">${correct}<small> / ${total}問(${rate}%)</small></div>
+      <div class="verdict ${pass?'pass':'fail'}">${pass?'合 格':'不合格'}</div>
+      ${pass?`<div class="hanko ${firstPass?'stamp-in':''}">合格</div>`:''}
+      <p>${pass
+        ? (next?`${lv.rank}を修了。${next.name.split(' — ')[0]}が開放されました。`:'全段位を制覇しました。最後のメッセージが開封されました。')
+        : `合格ラインは${need}問(${Math.round(need/total*100)}%)。惜しくも届きませんでした。間違えた問題は復習ノートに記録済みです。教科書を読み直して再挑戦しましょう。`}</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        ${pass&&next?`<button class="btn" onclick="go('level',{lv:'${next.id}'})">${next.kanji}へ進む</button>`:''}
+        ${pass&&!next?`<button class="btn" style="background:var(--gold)" onclick="go('final')">最後のメッセージを読む</button>`:''}
+        ${!pass?`<button class="btn" onclick="startTest('${lvId}')">もう一度挑戦する</button>`:''}
+        <button class="btn ghost" onclick="go('level',{lv:'${lvId}'})">${lv.kanji}の教科書へ</button>
+        <button class="btn ghost" onclick="go('home')">道場に戻る</button>
+      </div>
+      ${wrong.length?`<div class="wrong-list"><h3>間違えた問題(${wrong.length}問)</h3>${wrong.map(w=>`<div class="wrong-item"><b>問:</b>${esc(w.q)}<br><span class="ans">正答:${esc(w.o[w.a])}</span><br>${esc(w.e)}</div>`).join('')}</div>`:''}
+    </div></div>`;
+}
+
+
+/* ===================== 免許皆伝ページ ===================== */
+function renderFinal(){
+  const allPassed = LEVELS.every(l=>state.passed[l.id]);
+  if(!allPassed){
+    main.innerHTML = `<div class="hero" style="padding-bottom:10px"><div class="eyebrow">MENKYO KAIDEN</div><h1>最後のメッセージ</h1></div>
+      <div class="empty-note">このページは、全段位の昇格テストに合格すると開封されます。<br>道はまだ途中です。<div style="margin-top:18px"><button class="btn" onclick="go('home')">道場に戻る</button></div></div>`;
+    return;
+  }
+  main.innerHTML = `
+    <div class="crumb"><button onclick="go('home')">← 道場に戻る</button></div>
+    <div class="hero" style="padding-bottom:16px"><div class="eyebrow">MENKYO KAIDEN</div><h1>免許皆伝</h1></div>
+    <div class="final-wrap">
+      <div class="eyebrow">書き続ける人へ</div>
+      <h2>${FINAL_MESSAGE.t}</h2>
+      ${FINAL_MESSAGE.h}
+    </div>
+    <div style="text-align:center;margin:26px 0 30px"><button class="btn ghost" onclick="go('home')">道場に戻る</button></div>`;
+}
+
+/* ===================== 復習ノート ===================== */
+function renderReview(){
+  const notes = state.wrongNotes;
+  let body;
+  if(!notes.length){
+    body = `<div class="empty-note">まだ記録はありません。<br>昇格テストで間違えた問題が、ここに自動で溜まります。</div>`;
+  } else {
+    body = `<p style="color:var(--ink-soft);font-size:14px;margin-bottom:18px">テストで間違えた問題の記録です(${notes.length}問)。理解できたものは消していきましょう。</p>` +
+    notes.map((w,i)=>{
+      const q = QUESTIONS[w.lv][w.qi];
+      const lv = LEVELS.find(l=>l.id===w.lv);
+      return `<div class="review-q">
+        <div class="lv">${lv.kanji}</div>
+        <div class="qq">${esc(q.q)}</div>
+        <details><summary>正答と解説を見る</summary>
+          <div class="exp"><span style="color:var(--take);font-weight:700">正答:${esc(q.o[q.a])}</span><br>${esc(q.e)}</div>
+        </details>
+        <div style="text-align:right;margin-top:6px"><button style="color:var(--ink-faint);font-size:12.5px;text-decoration:underline" onclick="removeNote(${i})">理解したので消す</button></div>
+      </div>`;
+    }).join('');
+  }
+  main.innerHTML = `<div class="hero" style="padding-bottom:20px"><div class="eyebrow">FUKUSHU NOTE</div><h1>復習ノート</h1></div>${body}`;
+}
+function removeNote(i){ state.wrongNotes.splice(i,1); saveState(); renderReview(); }
+
+/* ===================== 心得 ===================== */
+function renderAbout(){
+  main.innerHTML = `
+  <div class="hero" style="padding-bottom:10px"><div class="eyebrow">KOKOROE</div><h1>道場の心得</h1></div>
+  <div class="column-wrap">
+    <p><b>一、教科書 → マインドセット → テスト</b>の順で進むと定着します。テストの解説まで含めて教材です。</p>
+    <p><b>一、合格ラインは段位とともに上がります。</b>初級42問(84%)→中級44問(88%)→上級46問(92%)→皆伝48問(96%)。上の段位ほど基準は厳しくなりますが、テストは何度でも受けられ、間違えた問題には毎回解説が付きます。不合格が確定しても最後まで解けば、全問が学習機会になります。</p>
+    <p><b>一、復習ノートを空にする</b>ことを再挑戦の前の儀式にしてください。間違いの記録こそ、この道場で最も価値のある教材です。</p>
+    <p><b>一、進捗は自動保存</b>されます。合格した段位、自己最高点、復習ノートはブラウザを閉じても残ります。</p>
+    <p style="color:var(--ink-faint);font-size:13px;margin-top:20px">文道。は「正確に書く→設計して書く→動かす文を書く→職業として書く」の四段構成です。知識のインプットとテストによる定着に加え、最終的な上達は「公開の回数」で決まります。学んだら、書いて、出す。それだけが道です。</p>
+  </div>`;
+}
+
+/* ===================== 起動 ===================== */
+(async function init(){
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
