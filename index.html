@@ -111,11 +111,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:
 .hanko{
   position:absolute;top:14px;right:16px;
   width:58px;height:58px;border:3px solid var(--shu);border-radius:8px;
-  color:var(--shu);font-family:var(--font-min);font-weight:800;font-size:20px;
-  display:flex;align-items:center;justify-content:center;letter-spacing:.05em;
+  color:var(--shu);font-family:var(--font-min);font-weight:800;font-size:20px;line-height:1.15;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;letter-spacing:.05em;
   transform:rotate(-8deg);
   background:radial-gradient(circle at 30% 30%, rgba(178,58,42,.08), transparent 70%);
   user-select:none;
+}
+.hanko .stars{
+  color:var(--shu);font-size:10px;line-height:1;letter-spacing:1px;margin-top:3px;
 }
 .hanko.stamp-in{animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stampIn{
@@ -266,7 +269,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:
 .result .verdict.pass{color:var(--take)}
 .result .verdict.fail{color:var(--shu)}
 .result p{color:var(--ink-soft);font-size:14.5px;margin-bottom:20px}
-.result .hanko{position:static;display:inline-flex;width:74px;height:74px;font-size:26px;margin:8px auto 18px}
+.result .hanko{position:static;display:inline-flex;width:74px;height:74px;font-size:24px;margin:8px auto 18px}
+.result .hanko .stars{font-size:13px;margin-top:4px}
 .wrong-list{text-align:left;margin-top:26px;border-top:1px solid var(--line);padding-top:20px}
 .wrong-list h3{font-size:15px;margin-bottom:12px;color:var(--ink-soft)}
 .wrong-item{font-size:13.5px;padding:12px 14px;background:var(--paper);border-radius:8px;margin-bottom:10px;line-height:1.75}
@@ -327,9 +331,35 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:
 @media(max-width:560px){
   #app{padding:0 14px 90px}
   .level-card{padding:18px 16px;gap:14px}
-  .hanko{width:48px;height:48px;font-size:16px;top:10px;right:10px}
-  .q-card{padding:20px 16px}
+  .hanko{width:48px;height:48px;font-size:14px;top:10px;right:10px}
+  .hanko .stars{font-size:8px;letter-spacing:.5px;margin-top:2px}
   body{font-size:15px}
+
+  /* ---- 昇格テスト画面のコンパクト化(iPhone想定) ---- */
+  header{padding:12px 0 8px}
+  .brand{font-size:19px}
+  .brand-sub{font-size:10px;letter-spacing:.2em}
+  .crumb{padding:8px 0 0;font-size:12px}
+  .tab-body{padding:12px 0 0}
+  .q-head{margin-bottom:6px;font-size:11.5px;gap:6px}
+  .progress-bar{height:4px;margin-bottom:10px}
+  .q-card{padding:14px 13px 12px}
+  .q-text{font-size:14.5px;line-height:1.65;margin-bottom:12px}
+  .opts{gap:7px}
+  .opt{padding:10px 12px;font-size:13.5px;line-height:1.5;gap:8px}
+  .feedback{margin-top:10px;padding:10px 12px;font-size:13px;line-height:1.6;max-height:26vh;overflow-y:auto}
+  .feedback b{font-size:14px;margin-bottom:2px}
+  /* 操作ボタンを画面下に吸着させ、常に見える状態にする */
+  .confirm-row, .next-row{
+    position:sticky;bottom:0;margin-top:10px;
+    background:linear-gradient(to top, #fff 82%, rgba(255,255,255,0));
+    padding:10px 0 calc(6px + env(safe-area-inset-bottom));
+  }
+  .confirm-row{flex-direction:column;align-items:stretch;gap:6px}
+  .confirm-hint{font-size:11px;text-align:center;order:2}
+  #confirm-btn{width:100%;padding:13px}
+  .next-row{text-align:center}
+  .next-row .btn{width:100%;padding:13px}
 }
 </style>
 </head>
@@ -371,6 +401,10 @@ const PASS_NEED = { // レベル別・問題数別の合格ライン(白帯80%/�
   expert:       {10:10, 20:19, 50:48}
 };
 function needFor(lvId, n){ return PASS_NEED[lvId][n]; }
+function starsBadge(lvId){
+  const k = (state.stars && state.stars[lvId]) || 0;
+  return k ? `<span class="stars">${'★'.repeat(k)}</span>` : '';
+}
 
 /* ===================== 教科書 ===================== */
 const TEXTBOOK = {
@@ -1070,7 +1104,8 @@ const FINAL_MESSAGE = {t:'書き続ける人に大切なこと', h:`
 /* ===================== 状態管理と永続化 ===================== */
 let state = {
   passed: {},            // {beginner:true,...}
-  bestScore: {},         // {beginner:48,...}
+  stars: {},             // {beginner:1|2|3} 合格した最重形式(小手調べ1/地稽古2/真剣勝負3)
+  bestScore: {},         // {beginner-50:48,...}
   attempts: {},          // {beginner:2,...}
   totalAnswered: 0,
   totalCorrect: 0,
@@ -1085,6 +1120,11 @@ async function loadState(){
     // 旧形式(50問固定)のbestScoreを新形式(レベル-問題数)へ引き継ぎ
     for(const k of Object.keys(state.bestScore||{})){
       if(k.indexOf('-')===-1){ state.bestScore[k+'-50']=state.bestScore[k]; delete state.bestScore[k]; }
+    }
+    // 星未記録の合格済みレベルは真剣勝負(50問)時代の合格とみなし星3を付与
+    if(!state.stars) state.stars = {};
+    for(const k of Object.keys(state.passed||{})){
+      if(state.passed[k] && state.stars[k]==null) state.stars[k]=3;
     }
   }catch(e){ /* 初回 or storage未対応 */ }
 }
@@ -1140,7 +1180,7 @@ function renderHome(){
     }).join('');
     const tries = state.attempts[lv.id]||0;
     return `<div class="level-card ${unlocked?'clickable':'locked'}" ${unlocked?`onclick="go('level',{lv:'${lv.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')go('level',{lv:'${lv.id}'})"`:''}>
-      ${passed?'<div class="hanko">合格</div>':''}
+      ${passed?`<div class="hanko">合格${starsBadge(lv.id)}</div>`:''}
       <div class="level-kanji">${lv.kanji}</div>
       <div class="level-body">
         <h3>${lv.name}</h3>
@@ -1344,7 +1384,11 @@ function renderResult(){
   const bkey = lvId+'-'+n;
   if(state.bestScore[bkey]==null || correct>state.bestScore[bkey]) state.bestScore[bkey]=correct;
   const firstPass = pass && !state.passed[lvId];
-  if(pass) state.passed[lvId]=true;
+  if(pass){
+    state.passed[lvId]=true;
+    const sv = TEST_MODES.findIndex(m=>m.n===n)+1; // 小手調べ1/地稽古2/真剣勝負3
+    if((state.stars[lvId]||0) < sv) state.stars[lvId]=sv;
+  }
   saveState();
   const li = LEVELS.findIndex(l=>l.id===lvId);
   const next = LEVELS[li+1];
@@ -1354,7 +1398,7 @@ function renderResult(){
       <div class="eyebrow">${lv.name} — 昇格テスト結果(${mode.name}・${total}問)</div>
       <div class="score">${correct}<small> / ${total}問(${rate}%)</small></div>
       <div class="verdict ${pass?'pass':'fail'}">${pass?'合 格':'不合格'}</div>
-      ${pass?`<div class="hanko ${firstPass?'stamp-in':''}">合格</div>`:''}
+      ${pass?`<div class="hanko ${firstPass?'stamp-in':''}">合格${starsBadge(lvId)}</div>`:''}
       <p>${pass
         ? (next?`${lv.rank}を修了。${next.name.split(' — ')[0]}が開放されました。`:'全段位を制覇しました。最後のメッセージが開封されました。')
         : `合格ラインは${need}問(${Math.round(need/total*100)}%)。惜しくも届きませんでした。間違えた問題は復習ノートに記録済みです。教科書を読み直して再挑戦しましょう。`}</p>
