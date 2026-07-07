@@ -2,8 +2,15 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>文道 — Webライティング道場</title>
+<!-- ホーム画面追加(iOS)用設定 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="文道。">
+<meta name="theme-color" content="#2E4E7E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -205,6 +212,23 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:
   display:inline-block;background:var(--shu-wash);color:var(--shu);
   font-weight:700;padding:8px 20px;border-radius:999px;font-size:14px;margin:14px 0 20px;
 }
+/* 形式選択カード */
+.mode-list{display:flex;flex-direction:column;gap:12px;margin-top:20px;text-align:left}
+.mode-card{
+  border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;
+  background:var(--paper);cursor:pointer;transition:border-color .12s, background .12s, box-shadow .12s;
+}
+.mode-card:hover{border-color:var(--ai);background:var(--ai-wash);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.mode-name{font-family:var(--font-min);font-size:17px;font-weight:800}
+.mode-name .mode-yomi{font-size:11.5px;font-weight:400;color:var(--ink-faint);margin-left:8px}
+.mode-desc{font-size:13.5px;color:var(--ink-soft);margin:4px 0 8px}
+.mode-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-faint)}
+.mode-meta b{color:var(--ink)}
+/* 選択→確定 */
+.opt.selected{border-color:var(--ai);background:var(--ai-wash);box-shadow:0 0 0 1px var(--ai) inset}
+.confirm-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+.confirm-hint{font-size:12.5px;color:var(--ink-faint)}
+#confirm-btn:disabled{opacity:.4;cursor:default}
 .q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--ink-faint);flex-wrap:wrap;gap:8px}
 .q-head .miss{font-weight:700}
 .q-head .miss.ok{color:var(--take)}
@@ -335,8 +359,18 @@ const LEVELS = [
   {id:'expert', kanji:'皆伝', name:'エキスパート — 職業として書く', rank:'師範',
    desc:'セールスライティング・媒体最適化・法規と倫理・編集者視点。プロの水準。'}
 ];
-const PASS_NEED = {beginner:42, intermediate:44, advanced:46, expert:48}; // レベル別合格ライン(50問中)
-function needFor(lvId){ return PASS_NEED[lvId]; }
+const TEST_MODES = [
+  {n:10, name:'小手調べ', yomi:'こてしらべ', desc:'十問。腕前を素早く測る肩慣らし。'},
+  {n:20, name:'地稽古', yomi:'じげいこ', desc:'二十問。ほどよく本気の通し稽古。'},
+  {n:50, name:'真剣勝負', yomi:'しんけんしょうぶ', desc:'五十問。全問に挑む本試験。'}
+];
+const PASS_NEED = { // レベル別・問題数別の合格ライン(白帯80%/茶帯85%/黒帯90%/皆伝95%)
+  beginner:     {10:8,  20:16, 50:40},
+  intermediate: {10:9,  20:17, 50:43},
+  advanced:     {10:9,  20:18, 50:45},
+  expert:       {10:10, 20:19, 50:48}
+};
+function needFor(lvId, n){ return PASS_NEED[lvId][n]; }
 
 /* ===================== 教科書 ===================== */
 const TEXTBOOK = {
@@ -1048,6 +1082,10 @@ async function loadState(){
   try{
     const raw = localStorage.getItem('bundo-state');
     if(raw){ state = Object.assign(state, JSON.parse(raw)); }
+    // 旧形式(50問固定)のbestScoreを新形式(レベル-問題数)へ引き継ぎ
+    for(const k of Object.keys(state.bestScore||{})){
+      if(k.indexOf('-')===-1){ state.bestScore[k+'-50']=state.bestScore[k]; delete state.bestScore[k]; }
+    }
   }catch(e){ /* 初回 or storage未対応 */ }
 }
 async function saveState(){
@@ -1096,7 +1134,10 @@ function renderHome(){
   let cards = LEVELS.map((lv,i)=>{
     const unlocked = isUnlocked(i);
     const passed = !!state.passed[lv.id];
-    const best = state.bestScore[lv.id];
+    const bests = TEST_MODES.map(m=>{
+      const b = state.bestScore[lv.id+'-'+m.n];
+      return b!=null?`<span>${m.name} 最高 <b>${b}/${m.n}</b></span>`:'';
+    }).join('');
     const tries = state.attempts[lv.id]||0;
     return `<div class="level-card ${unlocked?'clickable':'locked'}" ${unlocked?`onclick="go('level',{lv:'${lv.id}'})" role="button" tabindex="0" onkeydown="if(event.key==='Enter')go('level',{lv:'${lv.id}'})"`:''}>
       ${passed?'<div class="hanko">合格</div>':''}
@@ -1107,9 +1148,8 @@ function renderHome(){
         <div class="level-meta">
           <span>段位 <b>${lv.rank}</b></span>
           <span>教科書 <b>${TEXTBOOK[lv.id].length}講</b></span>
-          <span>昇格テスト <b>${QUESTIONS[lv.id].length}問</b></span>
-          <span>合格ライン <b>${needFor(lv.id)}問</b></span>
-          ${best!=null?`<span>自己最高 <b>${best}/${QUESTIONS[lv.id].length}</b></span>`:''}
+          <span>昇格テスト <b>十問・二十問・五十問から選択</b></span>
+          ${bests}
           ${tries?`<span>受験 <b>${tries}回</b></span>`:''}
         </div>
         ${!unlocked?`<div class="lock-note">施錠中 — ${LEVELS[i-1].kanji}の昇格テストに合格すると開放されます</div>`:''}
@@ -1130,7 +1170,7 @@ function renderHome(){
     <section class="hero">
       <div class="eyebrow">KAKU MICHI</div>
       <h1>書く力は、段位で上がる。</h1>
-      <p>教科書で学び、マインドセットを整え、昇格テストを突破して次の段位へ。合格ラインは初級42問から皆伝48問まで、段位とともに上がります。全${LEVELS.length}段、計${LEVELS.reduce((s,l)=>s+QUESTIONS[l.id].length,0)}問の道場です。</p>
+      <p>教科書で学び、マインドセットを整え、昇格テストを突破して次の段位へ。テストは十問・二十問・五十問の三形式。どの形式でも、合格すれば昇格できます。全${LEVELS.length}段、計${LEVELS.reduce((s,l)=>s+QUESTIONS[l.id].length,0)}問の道場です。</p>
       <div class="stats-row">
         <div class="stat"><b>${passedCount} / ${LEVELS.length}</b><span>合格した段位</span></div>
         <div class="stat"><b>${state.totalAnswered}</b><span>累計解答数</span></div>
@@ -1176,33 +1216,41 @@ function renderLevel(lvId, tab){
 let test = null;
 function renderTestIntro(lvId){
   const lv = LEVELS.find(l=>l.id===lvId);
-  const total = QUESTIONS[lvId].length;
-  const need = needFor(lvId);
-  const rate = Math.round(need/total*100);
-  const best = state.bestScore[lvId];
   const passed = !!state.passed[lvId];
+  const modeCards = TEST_MODES.map(m=>{
+    const need = needFor(lvId, m.n);
+    const rate = Math.round(need/m.n*100);
+    const best = state.bestScore[lvId+'-'+m.n];
+    return `<div class="mode-card" role="button" tabindex="0" onclick="startTest('${lvId}',${m.n})" onkeydown="if(event.key==='Enter')startTest('${lvId}',${m.n})">
+      <div class="mode-name">${m.name}<span class="mode-yomi">${m.yomi}</span></div>
+      <div class="mode-desc">${m.desc}</div>
+      <div class="mode-meta">
+        <span>合格ライン <b>${need}/${m.n}問</b>(${rate}%)</span>
+        ${best!=null?`<span>自己最高 <b>${best}/${m.n}</b></span>`:''}
+      </div>
+    </div>`;
+  }).join('');
   main.innerHTML = `
     <div class="crumb"><button onclick="go('level',{lv:'${lvId}'})">← ${lv.kanji}に戻る</button></div>
     <div class="tab-body">
     <div class="test-intro">
       <div class="eyebrow">昇格テスト</div>
       <h2>${lv.name}</h2>
-      <p>全${total}問・四択。1問ごとに正誤と解説が表示されます。</p>
-      <div class="test-rule">合格ライン:${need}問正解(正答率${rate}%)/ 許されるミスは${total-need}問まで</div>
-      <p style="font-size:13px">${passed?'すでに合格済みです。腕試しに再挑戦もできます。':best!=null?`自己最高:${best}/${total}`:'途中で不合格が確定しても、練習として最後まで解けます。'}</p>
-      <button class="btn" onclick="startTest('${lvId}')">${passed?'再挑戦する':'テストを開始する'}</button>
+      <p>形式を選んで挑んでください。<b>どの形式でも、合格すれば昇格できます。</b></p>
+      <p style="font-size:13px">${passed?'すでに合格済みです。腕試しに再挑戦もできます。':'四択。1問ごとに正誤と解説が表示されます。途中で不合格が確定しても、練習として最後まで解けます。'}</p>
+      <div class="mode-list">${modeCards}</div>
     </div></div>`;
 }
-function startTest(lvId){
+function startTest(lvId, n){
   const qs = QUESTIONS[lvId].map((q,i)=>({...q, qi:i}));
   for(let i=qs.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [qs[i],qs[j]]=[qs[j],qs[i]]; }
-  test = {lvId, qs, idx:0, correct:0, wrong:[], answered:false};
+  test = {lvId, n, qs:qs.slice(0,n), idx:0, correct:0, wrong:[], answered:false, picked:null};
   renderQuestion();
 }
 function renderQuestion(){
-  const {lvId, qs, idx, correct} = test;
+  const {lvId, qs, idx, correct, n} = test;
   const total = qs.length;
-  const need = needFor(test.lvId);
+  const need = needFor(lvId, n);
   const missAllowed = total-need;
   const missed = idx - correct;
   const left = missAllowed - missed;
@@ -1211,6 +1259,7 @@ function renderQuestion(){
   const order = q.o.map((_,i)=>i);
   for(let i=order.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [order[i],order[j]]=[order[j],order[i]]; }
   test.order = order;
+  test.picked = null;
   const missCls = left<0?'dead':left===0?'warn':'ok';
   const missTxt = left<0?'不合格確定(練習として続行できます)':`残りミス許容 ${left}問`;
   main.innerHTML = `
@@ -1225,20 +1274,37 @@ function renderQuestion(){
     <div class="q-card">
       <div class="q-text">${esc(q.q)}</div>
       <div class="opts">
-        ${order.map((oi,pos)=>`<button class="opt" id="opt-${pos}" onclick="answer(${pos})"><span class="k">${['イ','ロ','ハ','ニ'][pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}
+        ${order.map((oi,pos)=>`<button class="opt" id="opt-${pos}" onclick="pick(${pos})"><span class="k">${['イ','ロ','ハ','ニ'][pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('')}
+      </div>
+      <div class="confirm-row" id="confirm-row">
+        <span class="confirm-hint" id="confirm-hint">選択肢をタップして選んでください(確定前なら選び直せます)</span>
+        <button class="btn" id="confirm-btn" onclick="confirmAnswer()" disabled>この答えで確定する</button>
       </div>
       <div id="fb"></div>
     </div></div>`;
 }
-function answer(pos){
+function pick(pos){
   if(test.answered) return;
+  test.picked = pos;
+  test.order.forEach((_,p)=>{
+    document.getElementById('opt-'+p).classList.toggle('selected', p===pos);
+  });
+  const btn = document.getElementById('confirm-btn');
+  btn.disabled = false;
+  document.getElementById('confirm-hint').textContent = '選択中:'+['イ','ロ','ハ','ニ'][pos]+'(タップで選び直せます)';
+}
+function confirmAnswer(){
+  if(test.answered || test.picked==null) return;
   test.answered = true;
+  const pos = test.picked;
   const q = test.qs[test.idx];
   const chosen = test.order[pos];
   const ok = chosen === q.a;
+  document.getElementById('confirm-row').style.display = 'none';
   test.order.forEach((oi,p)=>{
     const el = document.getElementById('opt-'+p);
     el.disabled = true;
+    el.classList.remove('selected');
     if(oi===q.a) el.classList.add('correct');
     else if(p===pos && !ok) el.classList.add('wrong');
   });
@@ -1267,14 +1333,16 @@ function confirmQuit(lvId){
   if(confirm('テストを中断しますか?このテストの進行は保存されません(解答数と復習ノートは記録されます)。')) go('level',{lv:lvId});
 }
 function renderResult(){
-  const {lvId, qs, correct, wrong} = test;
+  const {lvId, qs, correct, wrong, n} = test;
   const lv = LEVELS.find(l=>l.id===lvId);
+  const mode = TEST_MODES.find(m=>m.n===n);
   const total = qs.length;
-  const need = needFor(lvId);
+  const need = needFor(lvId, n);
   const pass = correct>=need;
   const rate = Math.round(correct/total*1000)/10;
   state.attempts[lvId] = (state.attempts[lvId]||0)+1;
-  if(state.bestScore[lvId]==null || correct>state.bestScore[lvId]) state.bestScore[lvId]=correct;
+  const bkey = lvId+'-'+n;
+  if(state.bestScore[bkey]==null || correct>state.bestScore[bkey]) state.bestScore[bkey]=correct;
   const firstPass = pass && !state.passed[lvId];
   if(pass) state.passed[lvId]=true;
   saveState();
@@ -1283,7 +1351,7 @@ function renderResult(){
   main.innerHTML = `
     <div class="tab-body">
     <div class="result">
-      <div class="eyebrow">${lv.name} — 昇格テスト結果</div>
+      <div class="eyebrow">${lv.name} — 昇格テスト結果(${mode.name}・${total}問)</div>
       <div class="score">${correct}<small> / ${total}問(${rate}%)</small></div>
       <div class="verdict ${pass?'pass':'fail'}">${pass?'合 格':'不合格'}</div>
       ${pass?`<div class="hanko ${firstPass?'stamp-in':''}">合格</div>`:''}
@@ -1293,7 +1361,8 @@ function renderResult(){
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
         ${pass&&next?`<button class="btn" onclick="go('level',{lv:'${next.id}'})">${next.kanji}へ進む</button>`:''}
         ${pass&&!next?`<button class="btn" style="background:var(--gold)" onclick="go('final')">最後のメッセージを読む</button>`:''}
-        ${!pass?`<button class="btn" onclick="startTest('${lvId}')">もう一度挑戦する</button>`:''}
+        ${!pass?`<button class="btn" onclick="startTest('${lvId}',${n})">同じ形式で再挑戦</button>`:''}
+        ${!pass?`<button class="btn ghost" onclick="go('test',{lv:'${lvId}'})">形式を選び直す</button>`:''}
         <button class="btn ghost" onclick="go('level',{lv:'${lvId}'})">${lv.kanji}の教科書へ</button>
         <button class="btn ghost" onclick="go('home')">道場に戻る</button>
       </div>
